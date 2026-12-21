@@ -1,0 +1,9 @@
+# What the server needs (Vercel installs this file). No local models: embeddings and answers
+# come from Google's Gemini API, with Groq's as the backup.
+fastapi==0.168.4
+google-genai==3.12.0
+groq==1.7.0
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+python-dotenv==1.2.4
+numpy==2.5.5

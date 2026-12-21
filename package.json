@@ -1,0 +1,17 @@
+{
+  "name": "youssef-ai-engineer-portfolio",
+  "private": true,
+  "description": "Youssef's portfolio: the website (website/, Next.js) and Mini Youssef's agent workspace (agent/, Python + Jupyter).",
+  "workspaces": [
+    "website"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @youssef/website",
+    "build": "npm run build -w @youssef/website",
+    "start": "npm run start -w @youssef/website",
+    "typecheck": "npm run typecheck -w @youssef/website"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  }
+}

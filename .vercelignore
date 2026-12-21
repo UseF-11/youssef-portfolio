@@ -1,0 +1,11 @@
+/agent
+node_modules
+**/node_modules
+website/.next
+website/private
+.claude
+*.md
+!website/**/*.md
+.env*
+!website/.env.example
+.vercel

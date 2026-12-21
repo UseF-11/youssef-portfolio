@@ -1,0 +1,6 @@
+# Your machine: the server's packages, plus the notebook, a local server and the tests.
+-r requirements.txt
+uvicorn==0.58.0
+pytest==9.2.0
+jupyterlab==4.7.0
+ipykernel==7.4.0

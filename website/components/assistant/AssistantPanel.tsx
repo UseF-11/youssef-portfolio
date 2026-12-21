@@ -1,0 +1,267 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { AvatarArt } from "@/components/avatar/AvatarArt";
+import { Close, Eye, EyeOff, Refresh, Send, Sparkle, Trash } from "@/components/ui/Icons";
+import { useContent } from "@/components/layout/LangProvider";
+import { localePath } from "@/lib/i18n";
+import { useDialog } from "@/lib/hooks/useDialog";
+import { AGENT_LIMITS } from "@/lib/agent";
+import { useMediaQuery, useReducedMotion } from "@/lib/hooks/useMedia";
+import { cn } from "@/lib/utils";
+import { useAssistant } from "./AssistantProvider";
+
+export function AssistantPanel() {
+  const a = useAssistant();
+  const { assistant, profile, ui } = useContent();
+  const t = ui.chat;
+  const { panelOpen, closePanel, items, status, error, suggestions, mode, send, retry, clear } = a;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState("");
+  const isMobile = useMediaQuery("(max-width: 639px)");
+  const reduce = useReducedMotion();
+
+  useDialog(panelRef, panelOpen, closePanel, { lockScroll: isMobile, initialFocus: inputRef });
+
+  // Keep the latest message in view.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+  }, [items, status, reduce]);
+
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!draft.trim() || status === "loading") return;
+    send(draft);
+    setDraft("");
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  };
+
+  const chips = items.length === 0 ? assistant.suggestions : suggestions;
+  const isLive = mode === "live";
+  const nearLimit = draft.length > AGENT_LIMITS.maxCharsPerMessage * 0.85;
+
+  return (
+    <AnimatePresence>
+      {panelOpen && (
+        <>
+          <motion.div
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] sm:bg-black/30"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closePanel}
+            aria-hidden
+          />
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assistant-title"
+            className="fixed inset-0 z-50 flex flex-col overflow-hidden border-white/10 bg-[#07090c]/95 backdrop-blur-xl sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4 sm:w-[420px] sm:rounded-3xl sm:border"
+            initial={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0, scale: 0.98 }}
+            animate={reduce ? { opacity: 1 } : isMobile ? { y: 0 } : { x: 0, opacity: 1, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 32 }}
+          >
+            {/* header */}
+            <header className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
+              <div className="relative size-12 shrink-0 overflow-hidden rounded-2xl border border-cyan/25 bg-gradient-to-b from-cyan/10 to-transparent">
+                <AvatarArt pose={status === "loading" ? "talk" : "idle"} variant="head" className="size-full" />
+                <span aria-hidden className="absolute end-1 bottom-1 size-2 rounded-full bg-emerald-400 ring-2 ring-[#07090c]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 id="assistant-title" className="text-[15px] font-medium">
+                  {profile.avatarName}
+                </h2>
+                <p className="flex items-center gap-1.5 font-mono text-[11px] text-white/50">
+                  <span
+                    aria-hidden
+                    className={cn("size-1.5 rounded-full", isLive ? "anim-pulse-dot bg-cyan" : "bg-white/30")}
+                  />
+                  {mode === null ? t.connecting : isLive ? t.online : t.offline}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clear}
+                disabled={!items.length}
+                className="grid size-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-30"
+                aria-label={t.clear}
+                title={t.clear}
+              >
+                <Trash width={16} height={16} />
+              </button>
+              <button
+                type="button"
+                onClick={closePanel}
+                className="grid size-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white"
+                aria-label={t.close}
+              >
+                <Close width={18} height={18} />
+              </button>
+            </header>
+
+            {/* messages */}
+            <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5">
+              <Message role="assistant" content={assistant.welcome} />
+              {mode === "offline" && items.length === 0 && (
+                <p className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] leading-relaxed text-white/60">
+                  <strong className="font-medium text-white/80">{t.offlineTitle(profile.avatarName)}</strong>{" "}
+                  {t.offlineText}
+                </p>
+              )}
+              {items.map((m) => (
+                <Message key={m.id} role={m.role} content={m.content} sources={m.sources} onNavigate={closePanel} />
+              ))}
+
+              {status === "loading" && (
+                <div className="flex items-center gap-2" aria-label={t.typing(profile.avatarName)} role="status">
+                  <div className="flex gap-1 rounded-2xl rounded-es-md bg-white/[0.06] px-4 py-3.5">
+                    {[0, 1, 2].map((i) => (
+                      <span key={i} className="size-1.5 rounded-full bg-white/70" style={{ animation: `typing 1.1s ${i * 0.15}s infinite ease-in-out` }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {status === "error" && (
+                <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/[0.08] px-4 py-3 text-[13px] text-rose-100/90">
+                  <p>{t.errors[error ?? "upstream_error"]}</p>
+                  <button
+                    type="button"
+                    onClick={retry}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs text-white transition hover:bg-white/20"
+                  >
+                    <Refresh width={13} height={13} /> {t.tryAgain}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* suggestions */}
+            {chips.length > 0 && status !== "loading" && (
+              <div className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]" aria-label={t.suggested}>
+                {chips.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    dir="auto"
+                    onClick={() => send(q)}
+                    className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12.5px] whitespace-nowrap text-white/75 transition hover:border-cyan/40 hover:bg-cyan/10 hover:text-white"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* composer */}
+            <form onSubmit={submit} className="border-t border-white/[0.07] p-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+              <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 ps-3.5 transition focus-within:border-cyan/40">
+                <label htmlFor="assistant-input" className="sr-only">
+                  {t.inputLabel(profile.avatarName)}
+                </label>
+                <textarea
+                  ref={inputRef}
+                  id="assistant-input"
+                  dir={draft ? "auto" : undefined}
+                  rows={1}
+                  value={draft}
+                  maxLength={AGENT_LIMITS.maxCharsPerMessage}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  placeholder={t.placeholder}
+                  className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-[14px] text-white outline-none placeholder:text-white/35 [field-sizing:content] focus-visible:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || status === "loading"}
+                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-black transition hover:bg-cyan disabled:bg-white/15 disabled:text-white/40"
+                  aria-label={t.send}
+                >
+                  <Send width={17} height={17} />
+                </button>
+              </div>
+              <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10.5px] text-white/35">
+                <AvatarToggle />
+                <span className={cn(nearLimit && "text-amber-300/80")}>
+                  {nearLimit ? `${draft.length}/${AGENT_LIMITS.maxCharsPerMessage}` : t.enter}
+                </span>
+              </div>
+              <p className="mt-1.5 px-1 text-[10.5px] leading-snug text-white/35">{t.saved}</p>
+            </form>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function AvatarToggle() {
+  const { avatarEnabled, setAvatarEnabled } = useAssistant();
+  const { ui } = useContent();
+  return (
+    <button
+      type="button"
+      onClick={() => setAvatarEnabled(!avatarEnabled)}
+      className="inline-flex items-center gap-1 rounded transition hover:text-white/70"
+    >
+      {avatarEnabled ? <EyeOff width={12} height={12} /> : <Eye width={12} height={12} />}
+      {avatarEnabled ? ui.chat.hideAvatar : ui.chat.showAvatar}
+    </button>
+  );
+}
+
+function Message({
+  role,
+  content,
+  sources,
+  onNavigate,
+}: {
+  role: "user" | "assistant";
+  content: string;
+  sources?: { label: string; href: string }[];
+  onNavigate?: () => void;
+}) {
+  const { lang, profile } = useContent();
+  const mine = role === "user";
+  return (
+    <div className={cn("flex flex-col gap-2", mine ? "items-end" : "items-start")}>
+      <div
+        dir="auto"
+        className={cn(
+          "max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-line",
+          mine ? "rounded-ee-md bg-white text-black" : "rounded-es-md bg-white/[0.06] text-white/90",
+        )}
+      >
+        {!mine && <span className="sr-only">{profile.avatarName}: </span>}
+        {content}
+      </div>
+      {sources && sources.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {sources.map((s) => (
+            <Link
+              key={s.href + s.label}
+              href={localePath(lang, s.href)}
+              onClick={onNavigate}
+              className="inline-flex items-center gap-1 rounded-full border border-cyan/25 bg-cyan/[0.06] px-2.5 py-1 text-[11.5px] text-cyan transition hover:bg-cyan/15"
+            >
+              <Sparkle width={11} height={11} />
+              {s.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

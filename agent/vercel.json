@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "functions": {
+    "server.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{.venv/**,.cache/**,.env,.env.local,tests/**,**/__pycache__/**,.ipynb_checkpoints/**,*.ipynb,requirements-dev.txt,pytest.ini,upload.py,messages.py}"
+    }
+  }
+}

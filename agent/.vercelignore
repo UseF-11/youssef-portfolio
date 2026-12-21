@@ -1,0 +1,14 @@
+.venv
+.cache
+.env
+tests
+__pycache__
+.ipynb_checkpoints
+*.ipynb
+requirements-dev.txt
+pytest.ini
+.pytest_cache
+upload.py
+messages.py
+.env.local
+.vercel

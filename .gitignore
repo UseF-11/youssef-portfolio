@@ -1,0 +1,25 @@
+node_modules
+.next
+out
+dist
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+
+# Secrets and local settings: every .env file, except the empty examples
+.env*
+!.env.example
+.vercel
+.claude
+
+# Personal: the CV files and working notes
+website/private
+egm_lite_*.md
+
+# Python (agent/)
+.venv
+__pycache__
+.cache
+.ipynb_checkpoints
+.pytest_cache
