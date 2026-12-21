@@ -3,181 +3,163 @@
  * Only the words: links, images, dates and technologies come from the English
  * files, so there is one place to change them. Each entry is matched by its
  * `slug` or `id`; anything missing here shows in English.
- * Technology and certificate names stay in English on purpose.
+ *
+ * Plain Egyptian Arabic, the way Youssef would say it. Names (Youssef, Mini
+ * Youssef, projects, certificates), job titles and technical terms stay in
+ * English on purpose.
  * ────────────────────────────────────────────────────────────────────────────
  */
 import type { AssistantContent, Certification, ExperienceEntry, Profile, Project, SkillCategory } from "@/lib/types/content";
 
 export const profileAr: Omit<Partial<Profile>, "about"> & { about: Partial<Profile["about"]> } = {
-  name: "يوسف",
-  avatarName: "ميني يوسف",
-  title: "مهندس ذكاء اصطناعي",
-  headline: "أبني تطبيقات LLM وأنظمة RAG ووكلاء ذكاء اصطناعي.",
-  intro: "مهندس ذكاء اصطناعي مبتدئ، أعمل بـ Python و LangChain/LangGraph وتقنيات استرجاع المعلومات (RAG).",
+  headline: "بعمل AI Agents وتطبيقات LLM و RAG.",
+  intro: "لسه Junior، وشغلي بـ Python و LangChain و LangGraph.",
   location: "القاهرة، مصر",
   about: {
     summary: [
-      "أنا يوسف، مهندس ذكاء اصطناعي مبتدئ. أركز على بناء تطبيقات تعتمد على نماذج اللغة الكبيرة (LLMs) ووكلاء ذكاء اصطناعي باستخدام Python و LangChain/LangGraph و RAG.",
-      "بنيت Smilebot، وكيل ذكي لعيادة أسنان يحجز المواعيد ويجيب عن أسئلة سياسة العيادة بالعامية المصرية أو الإنجليزية عن طريق نظام RAG مع إعادة ترتيب النتائج. وأتممت برنامج AI Engineer for Developers في AMIT بتقدير 98%.",
+      "أنا Youssef، Junior AI Engineer من القاهرة. أكتر حاجة بشتغل عليها هي الـ AI Agents وتطبيقات الـ LLM، بـ Python و LangChain و LangGraph و RAG.",
+      "عملت Smilebot، وده Agent لعيادة أسنان بيحجز المواعيد وبيرد على أسئلة المرضى عن سياسة العيادة، بالمصري أو بالإنجليزي. وخلصت برنامج AI Engineer for Developers في AMIT بتقدير 98%.",
     ],
-    education: [{ degree: "برنامج AI Engineer for Developers بتقدير 98%", school: "AMIT", period: "2026" }],
-    experienceSummary: "مهندس ذكاء اصطناعي مبتدئ، أبني تطبيقات LLM وأنظمة RAG ووكلاء ذكاء اصطناعي.",
-    interests: ["تطبيقات LLM", "RAG", "وكلاء الذكاء الاصطناعي", "هندسة الأوامر (Prompt engineering)", "أتمتة العمل بالذكاء الاصطناعي"],
-    languages: ["العربية (اللغة الأم)", "الإنجليزية (فوق المتوسط، B2)"],
+    education: [{ degree: "برنامج AI Engineer for Developers، بتقدير 98%", school: "AMIT", period: "2026" }],
+    experienceSummary: "Junior AI Engineer، بعمل تطبيقات LLM و RAG و AI Agents.",
+    interests: ["LLM applications", "RAG", "AI Agents", "Prompt engineering", "AI automation"],
+    languages: ["العربي (لغتي الأم)", "الإنجليزي (B2)"],
   },
   focusAreas: [
     {
-      title: "تطبيقات LLM",
-      description: "هندسة الأوامر وتطبيقات مبنية على نماذج اللغة، من استدعاء النموذج حتى واجهة المحادثة.",
+      title: "LLM Applications",
+      description: "من الـ prompt ونداء الموديل لحد شاشة الشات اللي المستخدم بيكتب فيها.",
     },
     {
-      title: "أنظمة RAG",
-      description: "تضمين النصوص، والبحث المتجهي، وإعادة صياغة السؤال وترتيب النتائج، لتأتي الإجابات من مصادر حقيقية.",
+      title: "RAG Pipelines",
+      description: "عشان الموديل يرد من ملفاتك إنت مش من دماغه: embeddings و vector search و query rewriting و reranking.",
     },
     {
-      title: "وكلاء ذكيون",
-      description: "مسارات عمل بـ LangGraph تستدعي الأدوات، وتفحص الأمان، وتطلب تأكيد الإنسان قبل التنفيذ.",
+      title: "AI Agents",
+      description: "Agents بـ LangGraph بتستخدم أدوات، وبتعدي على safety check، وبتستأذن قبل ما تنفذ.",
     },
   ],
 };
 
-export const socialLabelsAr: Record<string, string> = { email: "الإيميل", linkedin: "LinkedIn", github: "GitHub" };
+export const socialLabelsAr: Record<string, string> = { email: "الإيميل" };
 
 export const navAr: Record<string, string> = {
   about: "عني",
-  work: "أعمالي",
+  work: "المشاريع",
   skills: "المهارات",
-  experience: "الخبرات",
+  experience: "المشوار",
   certifications: "الشهادات",
   contact: "التواصل",
 };
 
+const ROLE = "التصميم والتنفيذ";
+
 export const projectsAr: Record<string, Partial<Project>> = {
   "smilebot-dental-agent": {
-    tagline: "وكيل ذكي لعيادة أسنان يحجز المواعيد ويجيب عن أسئلة سياسة العيادة بالعامية المصرية أو الإنجليزية.",
+    tagline: "Agent لعيادة أسنان، بيحجز المواعيد وبيرد على أسئلة المرضى بالمصري أو بالإنجليزي.",
     description:
-      "موظف استقبال افتراضي لعيادة أسنان في مصر. يتحدث المرضى معه بالعامية المصرية أو الإنجليزية، فيجيب من سياسة العيادة ويحجز المواعيد ويغيّرها ويلغيها.",
-    problem: "يسأل المرضى العيادة الأسئلة نفسها عن سياستها، ويحتاجون إلى حجز المواعيد أو تغييرها أو إلغائها، بالعامية المصرية كما بالإنجليزية.",
-    solution: "وكيل مبني بـ LangGraph يستدعي الأدوات، ويجيب من سياسة العيادة عن طريق نظام RAG مع إعادة ترتيب النتائج، ويطلب تأكيد المريض قبل أي تغيير في الحجز.",
+      "ريسبشن للعيادة بس على الشات. المريض بيكتب بالمصري أو بالإنجليزي، و Smilebot بيرد عليه من سياسة العيادة، ويحجزله أو يغيّر الميعاد أو يلغيه.",
+    problem: "المرضى بيسألوا نفس الأسئلة عن سياسة العيادة، وعايزين يحجزوا أو يغيّروا أو يلغوا مواعيدهم، بالمصري زي الإنجليزي.",
+    solution: "Agent معمول بـ LangGraph. بيدوّر على الإجابة في سياسة العيادة بـ RAG و reranking، ومبيغيّرش أي حجز غير لما المريض يأكد.",
     architecture: {
       summary:
-        "صفحة محادثة بـ Next.js تتصل بـ API مكتوب بـ Python يشغّل مسار عمل LangGraph: فحص أمان، ثم نموذج على Groq يستدعي الأدوات، ثم بحث في سياسة العيادة على Supabase pgvector. ولكل جلسة ذاكرة محادثة خاصة بها.",
+        "الشات معمول بـ Next.js وبيكلم API بـ Python. كل رسالة بتعدي على safety check، وبعدها موديل على Groq بيختار الأداة المناسبة، ولو السؤال عن العيادة بيدوّر في السياسة المتخزنة على Supabase pgvector. وكل شات ليه الذاكرة بتاعته.",
       stages: [
-        { label: "فحص الأمان", detail: "كل رسالة تُفحص أولًا" },
-        { label: "النموذج والأدوات", detail: "استدعاء أدوات على Groq مع إعادة المحاولة" },
-        { label: "البحث في السياسة", detail: "إعادة صياغة السؤال، وبحث MiniLM في pgvector، ثم اختيار أفضل 3 من 8" },
-        { label: "التأكيد", detail: "موافقة الإنسان قبل أي حجز" },
+        { label: "Safety check", detail: "كل رسالة بتعدي عليه الأول" },
+        { label: "الموديل والأدوات", detail: "Tool calling على Groq، ولو فشل بيحاول تاني" },
+        { label: "البحث في السياسة", detail: "Query rewriting وبعدها MiniLM و pgvector، ومن 8 نتايج بياخد أحسن 3" },
+        { label: "التأكيد", detail: "مفيش حجز غير بموافقة المريض" },
       ],
     },
     contributions: [
-      "بنيت موظف استقبال افتراضيًا يجيب عن أسئلة المرضى بالعامية المصرية أو الإنجليزية، ويحجز المواعيد ويغيّرها ويلغيها.",
-      "صممت مسار عمل بـ LangGraph فيه فحص أمان، واستدعاء أدوات على Groq (gpt-oss-120b)، وإعادة محاولة، وتأكيد من الإنسان قبل أي حجز.",
-      "نفّذت نظام RAG بـ LangChain على سياسة العيادة: تضمينات MiniLM في Supabase pgvector، وإعادة صياغة السؤال، وإعادة ترتيب أفضل 8 نتائج بـ cross-encoder للوصول إلى 3.",
-      "طوّرت واجهة محادثة بـ Next.js متصلة بـ API مكتوب بـ Python، مع ذاكرة لكل جلسة.",
+      "عملت الـ Agent اللي بيرد على المرضى بالمصري أو بالإنجليزي، وبيحجز المواعيد ويغيّرها ويلغيها.",
+      "صممت الـ workflow بـ LangGraph: فيه safety check، و tool calling على Groq (gpt-oss-120b)، و retry، وتأكيد من المريض قبل أي حجز.",
+      "عملت الـ RAG بـ LangChain على سياسة العيادة: MiniLM embeddings في Supabase pgvector، و query rewriting، و cross-encoder بيختار أحسن 3 من 8 نتايج.",
+      "عملت شاشة الشات بـ Next.js ووصلتها بـ API بـ Python، وكل شات بيفتكر اللي اتقال فيه.",
     ],
-    role: "تصميم وتنفيذ",
+    role: ROLE,
   },
   "portfolio-mini-youssef": {
-    title: "البورتفوليو وميني يوسف",
-    tagline: "الموقع الذي تتصفحه الآن، ومعه وكيل ذكي يمشي على الصفحة ويجيب عن الأسئلة عني بالعربية أو الإنجليزية.",
+    tagline: "الموقع اللي إنت فيه دلوقتي، ومعاه Agent بيتمشى في الصفحة وبيرد على أي سؤال عني بالعربي أو بالإنجليزي.",
     description:
-      "موقع شخصي بلغتين، يعيش فيه وكيل ذكاء اصطناعي. تسأل ميني يوسف عن مشاريعي أو مهاراتي أو شهاداتي، فيجيب من قاعدة المعرفة الخاصة بي ويضع روابط للأقسام التي اعتمد عليها.",
-    problem: "السيرة الذاتية تجيب فقط عن الأسئلة التي توقّعتها. ومن يزور الموقع يريد إجابة سريعة عن سؤاله هو، بلغته هو.",
-    solution: "وكيل RAG بـ Python يجيب من بياناتي الحقيقية فقط، تحيط به قواعد حماية قبل النموذج وبعده، وتوجد نماذج احتياطية ليظل يرد عندما تنتهي حصة أحدها المجانية.",
+      "بدل ما تدوّر في الموقع، اسأل Mini Youssef عن مشاريعي أو مهاراتي أو شهاداتي. هيرد عليك من معلومات أنا كاتبها، ويديك لينك للقسم اللي جاب منه الإجابة.",
+    problem: "الـ CV بيرد على الأسئلة اللي توقعتها بس. واللي بيدخل الموقع عنده سؤال معيّن، وعايز إجابته بسرعة وباللغة اللي بيتكلمها.",
+    solution: "Agent بـ RAG بيرد من بياناتي أنا بس. قبل الموديل وبعده فيه guardrails، ولو موديل خلصت حصته المجانية فيه غيره يكمّل.",
     architecture: {
       summary:
-        "يرسل الموقع المحادثة إلى مسار على الخادم، ومنه إلى API بـ FastAPI على Vercel برمز سري. يبحث الوكيل عن الأجزاء الأقرب للسؤال في Neon pgvector، ثم يكتب نموذج Gemini الإجابة، وتستلم نماذج Groq المهمة إذا لم يتوفر.",
+        "الموقع بيبعت الشات للسيرفر بتاعه، والسيرفر بيبعته لـ API بـ FastAPI على Vercel. الـ Agent بيجيب أقرب معلومات للسؤال من Neon pgvector، و Gemini بيكتب الرد، ولو Gemini مش متاح Groq بيكمّل مكانه.",
       stages: [
-        { label: "فحص السؤال", detail: "رسائل تغيير القواعد لا تصل إلى النموذج" },
-        { label: "البحث", detail: "تضمينات Gemini في Neon pgvector، من العربية إلى الإنجليزية مباشرة" },
-        { label: "الإجابة", detail: "Gemini أولًا، ثم Groq كاحتياطي" },
-        { label: "فحص الرد", detail: "حذف أي إيميل أو رابط أو رقم غير معروف" },
+        { label: "فحص السؤال", detail: "اللي بيحاول يغيّر التعليمات مبيوصلش للموديل" },
+        { label: "البحث", detail: "Gemini embeddings في Neon pgvector، وبيفهم العربي كمان" },
+        { label: "الرد", detail: "Gemini الأول، و Groq احتياطي" },
+        { label: "فحص الرد", detail: "أي إيميل أو لينك أو رقم مش من عندي بيتشال" },
       ],
     },
     contributions: [
-      "بنيت نظام RAG: قاعدة معرفة مقسّمة إلى أجزاء، وتضمينات Gemini مخزّنة في Neon pgvector، وإعادة صياغة لأسئلة المتابعة.",
-      "أضفت قواعد حماية للمدخلات والمخرجات، حتى لا يخترع الوكيل بيانات تواصل ولا يكشف تعليماته.",
-      "ربطت سلسلة من نماذج Gemini و Groq بمهلة زمنية لكل نموذج، فيرد الوكيل حتى عندما يتوقف أحدها.",
-      "طوّرت الموقع بـ Next.js و TypeScript بالإنجليزية والعربية، بصفحات ثابتة وشخصية متحركة ترشد الزائر.",
+      "عملت الـ RAG: قسمت المعلومات chunks، وخزنت الـ embeddings بتاعتها في Neon pgvector، وضفت query rewriting للأسئلة اللي بتكمّل على اللي قبلها.",
+      "ضفت guardrails على السؤال وعلى الرد، عشان الـ Agent ميألفش بيانات تواصل وميطلّعش التعليمات بتاعته.",
+      "وصلت موديلات Gemini و Groq ورا بعض وكل واحد ليه وقت محدد، فلو واحد وقع التاني بيرد.",
+      "عملت الموقع بـ Next.js و TypeScript بالعربي والإنجليزي، ومعاه الشخصية اللي بتتحرك في الصفحة.",
     ],
-    role: "تصميم وتنفيذ",
+    role: ROLE,
   },
   "gym-coach-ai-agent": {
-    tagline: "وكيل محادثة يجيب عن الأسئلة المتعلقة بالجيم والتمرين.",
-    description: "وكيل محادثة بالذكاء الاصطناعي يجيب عن أسئلة المستخدمين المتعلقة بالجيم والتمرين.",
-    technologies: ["وكيل ذكاء اصطناعي"],
-    contributions: ["بنيت وكيل محادثة بالذكاء الاصطناعي يجيب عن أسئلة المستخدمين المتعلقة بالجيم والتمرين."],
+    tagline: "Agent بتسأله عن الجيم والتمرين وبيرد عليك.",
+    description: "Agent بتتكلم معاه عادي، وبيرد على أسئلتك عن الجيم والتمرين.",
+    contributions: ["عملت الـ Agent اللي بيرد على أسئلة المستخدمين عن الجيم والتمرين."],
   },
 };
 
 export const skillsAr: Record<string, Partial<SkillCategory>> = {
-  llm: { name: "الذكاء الاصطناعي و LLMs", description: "البناء على نماذج اللغة الكبيرة، من كتابة الأوامر حتى تشغيلها بثبات." },
-  rag: { name: "استرجاع المعلومات (RAG)", description: "إجابات مبنية على مستندات حقيقية، لا على التخمين." },
-  agents: { name: "وكلاء الذكاء الاصطناعي", description: "وكلاء يستخدمون الأدوات، ويراجعون أنفسهم، ويسألون قبل التنفيذ." },
-  python: { description: "اللغة التي تقف وراء الوكلاء والـ APIs التي يعملون عليها." },
-  vector: { name: "قواعد البيانات المتجهية", description: "تخزين التضمينات والبحث فيها لاسترجاع المعلومات." },
-  web: { name: "الويب والأتمتة", description: "واجهات محادثة ومسارات عمل يستطيع الناس استخدامها فعلًا." },
+  llm: { description: "من أول الـ prompt لحد ما الموديل يشتغل بثبات." },
+  rag: { description: "عشان الردود تطلع من ملفات حقيقية مش من التخمين." },
+  agents: { description: "Agents بتستخدم أدوات وبتراجع نفسها وبتسأل قبل ما تنفذ." },
+  python: { description: "اللغة اللي بكتب بيها الـ Agents والـ APIs." },
+  vector: { description: "المكان اللي بخزن فيه الـ embeddings وأدوّر فيه." },
+  web: { description: "شاشات شات و workflows الناس تقدر تستخدمها فعلًا." },
 };
 
 export const experienceAr: Record<string, Partial<ExperienceEntry>> = {
   portfolio: {
-    role: "بناء هذا البورتفوليو وميني يوسف",
+    role: "عملت البورتفوليو ده و Mini Youssef",
     organization: "مشروع شخصي",
-    summary: "موقع بالإنجليزية والعربية، ومعه وكيل ذكاء اصطناعي يجيب عن أسئلة الزوار من قاعدة المعرفة الخاصة بي.",
-    highlights: [
-      "نظام RAG بتضمينات Gemini مخزّنة في Neon pgvector",
-      "قواعد حماية حول النموذج، و Groq احتياطي لنماذج Gemini",
-    ],
+    summary: "موقع بالعربي والإنجليزي، ومعاه AI Agent بيرد على أسئلة الزوار عني.",
+    highlights: ["RAG بـ Gemini embeddings متخزنة في Neon pgvector", "Guardrails حوالين الموديل، و Groq احتياطي لـ Gemini"],
   },
   "openai-academy-pathway": {
-    role: "مسار Apply AI at Work",
-    summary: "أتممت دورات المسار الثلاث (AI Foundations و Applied AI Foundations و Agents and Workflows)، واجتزت كل اختبار بنسبة 80% أو أكثر.",
+    summary:
+      "خلصت التلات كورسات (AI Foundations و Applied AI Foundations و Agents and Workflows)، ونجحت في كل امتحان بـ 80% أو أكتر.",
   },
   smilebot: {
-    role: "بناء Smilebot، وكيل ذكي لعيادة أسنان",
+    role: "عملت Smilebot",
     organization: "مشروع شخصي",
-    summary: "موظف استقبال افتراضي بلغتين يحجز المواعيد ويجيب عن أسئلة سياسة العيادة عن طريق نظام RAG مع إعادة ترتيب النتائج.",
-    highlights: [
-      "مسار عمل بـ LangGraph فيه فحص أمان واستدعاء أدوات وخطوة تأكيد من الإنسان",
-      "نظام RAG على سياسة العيادة بـ Supabase pgvector وإعادة ترتيب بـ cross-encoder",
-    ],
+    summary: "Agent لعيادة أسنان، بيحجز المواعيد وبيرد على أسئلة المرضى بالمصري أو بالإنجليزي.",
+    highlights: ["Workflow بـ LangGraph فيه safety check و tool calling وتأكيد من المريض", "RAG على سياسة العيادة بـ Supabase pgvector و cross-encoder reranking"],
   },
   "amit-ai-engineer": {
-    role: "برنامج AI Engineer for Developers",
-    summary: "أتممته بتقدير 98%، ويشمل نماذج اللغة وهندسة الأوامر، و LangChain، وقواعد البيانات المتجهية، و LLMOps، والـ APIs، وبنية RAG.",
+    summary: "خلصته بتقدير 98%. درست فيه الـ LLMs والـ prompt engineering و LangChain والـ vector databases والـ LLMOps والـ APIs والـ RAG.",
   },
-  "ibm-ai-fundamentals": {
-    role: "أساسيات الذكاء الاصطناعي",
-    summary: "أتممت دورة Artificial Intelligence Fundamentals من IBM SkillsBuild.",
-  },
-  "python-essentials-1": { summary: "أتممت دورة Python Essentials 1." },
-};
-
-/** Certificate names and issuers stay exactly as printed on the certificate. */
-export const certificateCategoriesAr: Record<Certification["category"], string> = {
-  "AI Engineering": "هندسة الذكاء الاصطناعي",
-  "AI Foundations": "أساسيات الذكاء الاصطناعي",
-  "Programming & Systems": "البرمجة والأنظمة",
+  "ibm-ai-fundamentals": { summary: "خلصت كورس Artificial Intelligence Fundamentals من IBM SkillsBuild." },
+  "python-essentials-1": { summary: "خلصت كورس Python Essentials 1." },
 };
 
 export const assistantAr: Pick<AssistantContent, "welcome" | "suggestions" | "reactions"> & { cues: Record<string, string> } = {
-  welcome:
-    "أهلًا، أنا ميني يوسف! مبسوط إنك هنا. اسألني عن مشاريع يوسف ومهاراته وشهاداته وإزاي توصله، أو تعالى ندردش شوية.",
-  suggestions: ["يوسف عمل مشاريع ايه؟", "ايه مهاراته في الذكاء الاصطناعي؟", "وريني شهاداته", "بيستخدم أنهي تقنيات؟", "ازاي أكلم يوسف؟"],
+  welcome: "أهلًا! أنا Mini Youssef. اسألني عن مشاريع Youssef أو شغله أو إزاي توصله، ولو جاي تدردش بس فأنا فاضي.",
+  suggestions: ["Youssef عمل مشاريع إيه؟", "بيعرف إيه في الـ AI؟", "عنده شهادات إيه؟", "بيشتغل بإيه؟", "إزاي أكلم Youssef؟"],
   cues: {
-    hero: "أهلًا، أنا ميني يوسف! نوّرت الموقع.",
-    focus: "دي أكتر حاجات بحب أبنيها.",
-    about: "اتشرفت بيك! دي نبذة عني.",
-    skills: "دي الأدوات اللي بحب أشتغل بيها.",
-    work: "تعالى شوف مشاريع الـ AI بتاعتي!",
-    experience: "دي رحلتي لحد دلوقتي.",
-    certifications: "فخور بدول. دوس على أي واحدة وشوفها عن قرب.",
-    contact: "يسعدني أسمع منك! أو اسألني أنا.",
-    "project-detail": "تعالى أوريك المشروع ده شغال إزاي.",
+    hero: "أهلًا، أنا Mini Youssef! نورت.",
+    focus: "دي أكتر حاجات بحب أشتغل عليها.",
+    about: "اتشرفت بيك! ده أنا باختصار.",
+    skills: "دي عدة الشغل.",
+    work: "تعالى أوريك عملت إيه.",
+    experience: "المشوار لحد دلوقتي.",
+    certifications: "تعبت في دول! دوس على أي واحدة.",
+    contact: "مستني رسالتك. أو اسألني أنا.",
+    "project-detail": "تعالى أوريك ده شغال إزاي.",
   },
   reactions: {
-    greet: ["أهلًا بيك!", "إزيك يا صاحبي؟", "أهلًا! نوّرت."],
-    hover: ["دوس عليا لو عايز تدردش.", "محتاج مساعدة؟ أنا موجود.", "اسألني أي حاجة، مش بعض!"],
-    tickle: ["ههه، بتزغزغني!", "هههه، دمك خفيف.", "ههه، كفاية بقى!"],
+    greet: ["أهلًا بيك!", "إزيك؟", "أهلًا، نورت."],
+    hover: ["دوس عليا لو عايز تدردش.", "محتاج حاجة؟ أنا هنا.", "اسألني أي حاجة، مبعضش!"],
+    tickle: ["ههه، بتزغزغني!", "هههه، كفاية!", "ههه، خلاص بقى!"],
   },
 };

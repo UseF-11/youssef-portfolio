@@ -10,6 +10,9 @@ export function localePath(lang: Lang, path: string): string {
   return rest === "" || rest.startsWith("#") ? `/ar${rest}` : `/ar/${rest}`;
 }
 
+/** Right to left as soon as there is Arabic in it: dir="auto" gets "Youssef عمل ايه" wrong, as it only looks at the first letter. */
+export const textDir = (text: string) => (/[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr");
+
 /** The same page's English path: "/ar/cv" -> "/cv". */
 export function englishPath(pathname: string): string {
   if (pathname === "/ar") return "/";

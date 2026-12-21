@@ -15,7 +15,6 @@ export function siteMetadata(lang: Lang): Metadata {
   const { profile } = getContent(lang);
   const title = `${profile.name} — ${profile.title}`;
   const description = `${title}. ${profile.headline} ${profile.intro}`.replace(/\[[^\]]*\]/g, "").trim();
-  const { src, width, height, alt } = profile.portrait;
   return {
     metadataBase: new URL(site.url),
     title: { default: title, template: `%s · ${profile.name}` },
@@ -25,7 +24,7 @@ export function siteMetadata(lang: Lang): Metadata {
       locale: lang === "ar" ? "ar_EG" : "en_US",
       title,
       description,
-      images: [{ url: src, width, height, alt }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Youssef, AI Engineer" }],
     },
     twitter: { card: "summary_large_image", title, description },
   };

@@ -183,7 +183,7 @@ body {
 html[dir="rtl"] {
   --font-sans: var(--font-ar), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space-mono), var(--font-ar), ui-monospace, monospace;
-  --font-tech: var(--font-ar-display), var(--font-ar), sans-serif;
+  --font-tech: var(--font-orbitron), var(--font-ar-display), var(--font-ar), sans-serif;
 }
 html[dir="rtl"] :is(.kicker, .tech-type, .big-type, .sample-tag, [class*="tracking-"]) { letter-spacing: 0; }
 html[dir="rtl"] .kicker { font-family: var(--font-sans); font-size: 14px; }

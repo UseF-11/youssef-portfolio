@@ -186,6 +186,7 @@ export function VisorBootOverlay() {
     const finish = () => {
       if (ended) return;
       ended = true;
+      stopListening(); // this component stays mounted: without this, Space stayed blocked on the whole page
       release();
       unlock();
       setOn(false);
@@ -239,12 +240,15 @@ export function VisorBootOverlay() {
     window.addEventListener("wheel", skip, opts);
     window.addEventListener("touchmove", skip, opts);
     window.addEventListener("keydown", onKey);
-    return () => {
-      timers.forEach(clearTimeout);
+    function stopListening() {
       window.removeEventListener("pointerdown", skip);
       window.removeEventListener("wheel", skip);
       window.removeEventListener("touchmove", skip);
       window.removeEventListener("keydown", onKey);
+    }
+    return () => {
+      timers.forEach(clearTimeout);
+      stopListening();
       if (!ended) {
         release();
         unlock();

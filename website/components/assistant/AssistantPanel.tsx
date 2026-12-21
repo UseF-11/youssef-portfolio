@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { AvatarArt } from "@/components/avatar/AvatarArt";
 import { Close, Eye, EyeOff, Refresh, Send, Sparkle, Trash } from "@/components/ui/Icons";
 import { useContent } from "@/components/layout/LangProvider";
-import { localePath } from "@/lib/i18n";
+import { localePath, textDir } from "@/lib/i18n";
 import { useDialog } from "@/lib/hooks/useDialog";
 import { AGENT_LIMITS } from "@/lib/agent";
 import { useMediaQuery, useReducedMotion } from "@/lib/hooks/useMedia";
@@ -25,7 +25,32 @@ export function AssistantPanel() {
   const isMobile = useMediaQuery("(max-width: 639px)");
   const reduce = useReducedMotion();
 
-  useDialog(panelRef, panelOpen, closePanel, { lockScroll: isMobile, initialFocus: inputRef });
+  // On phones the panel takes the focus, not the input: visitors see the chat before the keyboard.
+  useDialog(panelRef, panelOpen, closePanel, { lockScroll: isMobile, initialFocus: isMobile ? panelRef : inputRef });
+
+  // On phones, keep the whole chat above the on-screen keyboard. iOS doesn't shrink the page for it,
+  // it slides the page up instead, which pushed the header off the screen.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const panel = panelRef.current;
+    if (!panelOpen || !isMobile || !vv || !panel) return;
+    const fit = () => {
+      if (vv.scale > 1.01) return; // the visitor is pinch-zooming
+      panel.style.top = `${vv.offsetTop}px`;
+      panel.style.bottom = "auto";
+      panel.style.height = `${vv.height}px`;
+      const log = logRef.current;
+      if (log) log.scrollTop = log.scrollHeight;
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      panel.style.top = panel.style.bottom = panel.style.height = "";
+    };
+  }, [panelOpen, isMobile]);
 
   // Keep the latest message in view.
   useEffect(() => {
@@ -67,7 +92,8 @@ export function AssistantPanel() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="assistant-title"
-            className="fixed inset-0 z-50 flex flex-col overflow-hidden border-white/10 bg-[#07090c]/95 backdrop-blur-xl sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4 sm:w-[420px] sm:rounded-3xl sm:border"
+            tabIndex={-1}
+            className="fixed inset-0 z-50 flex flex-col overflow-hidden border-white/10 bg-[#07090c] outline-none! backdrop-blur-xl sm:inset-auto sm:bg-[#07090c]/95 sm:top-4 sm:right-4 sm:bottom-4 sm:w-[420px] sm:rounded-3xl sm:border"
             initial={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0, scale: 0.98 }}
             animate={reduce ? { opacity: 1 } : isMobile ? { y: 0 } : { x: 0, opacity: 1, scale: 1 }}
             exit={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0 }}
@@ -77,7 +103,7 @@ export function AssistantPanel() {
             <header className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
               <div className="relative size-12 shrink-0 overflow-hidden rounded-2xl border border-cyan/25 bg-gradient-to-b from-cyan/10 to-transparent">
                 <AvatarArt pose={status === "loading" ? "talk" : "idle"} variant="head" className="size-full" />
-                <span aria-hidden className="absolute end-1 bottom-1 size-2 rounded-full bg-emerald-400 ring-2 ring-[#07090c]" />
+                <span aria-hidden className={cn("absolute end-1 bottom-1 size-2 rounded-full ring-2 ring-[#07090c]", mode === "offline" ? "bg-white/40" : "bg-emerald-400")} />
               </div>
               <div className="min-w-0 flex-1">
                 <h2 id="assistant-title" className="text-[15px] font-medium">
@@ -112,7 +138,7 @@ export function AssistantPanel() {
             </header>
 
             {/* messages */}
-            <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5">
+            <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5">
               <Message role="assistant" content={assistant.welcome} />
               {mode === "offline" && items.length === 0 && (
                 <p className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] leading-relaxed text-white/60">
@@ -155,7 +181,7 @@ export function AssistantPanel() {
                   <button
                     key={q}
                     type="button"
-                    dir="auto"
+                    dir={textDir(q)}
                     onClick={() => send(q)}
                     className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12.5px] whitespace-nowrap text-white/75 transition hover:border-cyan/40 hover:bg-cyan/10 hover:text-white"
                   >
@@ -167,21 +193,22 @@ export function AssistantPanel() {
 
             {/* composer */}
             <form onSubmit={submit} className="border-t border-white/[0.07] p-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-              <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 ps-3.5 transition focus-within:border-cyan/40">
+              <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 ps-3.5 transition focus-within:border-cyan/70">
                 <label htmlFor="assistant-input" className="sr-only">
                   {t.inputLabel(profile.avatarName)}
                 </label>
                 <textarea
                   ref={inputRef}
                   id="assistant-input"
-                  dir={draft ? "auto" : undefined}
+                  dir={draft ? textDir(draft) : undefined}
                   rows={1}
+                  enterKeyHint="send"
                   value={draft}
                   maxLength={AGENT_LIMITS.maxCharsPerMessage}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={onKeyDown}
                   placeholder={t.placeholder}
-                  className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-[14px] text-white outline-none placeholder:text-white/35 [field-sizing:content] focus-visible:outline-none"
+                  className="max-h-32 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-6 text-white outline-none! placeholder:text-white/35 [field-sizing:content] sm:text-[14px]"
                 />
                 <button
                   type="submit"
@@ -194,7 +221,7 @@ export function AssistantPanel() {
               </div>
               <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10.5px] text-white/35">
                 <AvatarToggle />
-                <span className={cn(nearLimit && "text-amber-300/80")}>
+                <span className={cn(nearLimit ? "text-amber-300/80" : "hidden sm:inline")}>
                   {nearLimit ? `${draft.length}/${AGENT_LIMITS.maxCharsPerMessage}` : t.enter}
                 </span>
               </div>
@@ -238,7 +265,7 @@ function Message({
   return (
     <div className={cn("flex flex-col gap-2", mine ? "items-end" : "items-start")}>
       <div
-        dir="auto"
+        dir={textDir(content)}
         className={cn(
           "max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-line",
           mine ? "rounded-ee-md bg-white text-black" : "rounded-es-md bg-white/[0.06] text-white/90",

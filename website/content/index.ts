@@ -61,7 +61,7 @@ const arabic: Content = {
   education: visible(profileAr.about.education),
   navItems: en.navItems.map((n) => ({ ...n, label: ar.navAr[n.id] ?? n.label })),
   projects: en.projects.map((p) => ({ ...p, ...ar.projectsAr[p.slug] })),
-  certifications: en.certifications.map((c) => ({ ...c, category: ar.certificateCategoriesAr[c.category] ?? c.category })),
+  certifications: en.certifications,
   experience: en.experience.map((e) => ({ ...e, ...ar.experienceAr[e.id] })),
   skillCategories: en.skillCategories.map((c) => ({ ...c, ...ar.skillsAr[c.id] })),
   assistant: {

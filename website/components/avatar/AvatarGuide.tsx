@@ -566,10 +566,10 @@ export function AvatarGuide() {
       <button
         type="button"
         onClick={() => setAvatarMinimized(false)}
-        className="glass fixed right-0 bottom-6 z-40 flex items-center gap-2 rounded-l-2xl px-2.5 py-2 text-xs text-white/80 transition hover:bg-white/15"
+        className="glass fixed end-0 bottom-6 z-40 flex items-center gap-2 rounded-s-2xl px-2.5 py-2 text-xs text-white/80 transition hover:bg-white/15"
         aria-label={ui.avatar.show(profile.avatarName)}
       >
-        <ChevronLeft width={14} height={14} className="rtl:scale-x-100" />
+        <ChevronLeft width={14} height={14} />
         <span className="size-8 overflow-hidden rounded-full bg-white/5">
           <AvatarArt pose="idle" variant="head" className="size-full" />
         </span>
@@ -584,7 +584,7 @@ export function AvatarGuide() {
       <AnimatePresence>
         {!panelOpen && (
           <motion.div
-            className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2"
+            className="fixed end-4 bottom-4 z-40 flex flex-col items-end gap-2"
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
             initial={reduce ? false : { opacity: 0, scale: 0.6, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -634,7 +634,7 @@ export function AvatarGuide() {
               <button
                 type="button"
                 onClick={() => setAvatarMinimized(true)}
-                className="absolute -top-2 -left-3 grid size-6 place-items-center rounded-full border border-white/15 bg-ink/90 text-white/70 hover:text-white"
+                className="absolute -start-3 -top-2 grid size-6 place-items-center rounded-full border border-white/15 bg-ink/90 text-white/70 hover:text-white"
                 aria-label={ui.avatar.dismiss(profile.avatarName)}
               >
                 <Close width={12} height={12} />

@@ -28,7 +28,7 @@ ARABIC = re.compile(r"[\u0600-\u06FF]")
 CANNED = {
     "off_limits": {
         "en": "I can only help with questions about Youssef: his projects, skills, certifications and how to reach him.",
-        "ar": "أنا أقدر أساعدك بس في الأسئلة عن يوسف: مشاريعه ومهاراته وشهاداته وإزاي توصله.",
+        "ar": "أنا أقدر أساعدك بس في الأسئلة عن Youssef: مشاريعه ومهاراته وشهاداته وإزاي توصله.",
     },
     "too_long": {
         "en": "That message is a bit long for me. Could you ask it in a shorter way?",
@@ -36,7 +36,7 @@ CANNED = {
     },
     "unavailable": {
         "en": "I can't answer right now. Please try again in a minute, or email Youssef at {email}.",
-        "ar": "مش قادر أرد دلوقتي. جرّب كمان دقيقة، أو ابعت ليوسف على {email}.",
+        "ar": "مش قادر أرد دلوقتي. جرّب كمان دقيقة، أو ابعت لـ Youssef على {email}.",
     },
 }
 

@@ -60,7 +60,7 @@ Mini Youssef: Smilebot is Youssef's main project: a virtual receptionist for a d
 USED: project-smilebot-overview
 
 Visitor: بيشتغل ريموت؟
-Mini Youssef: آه، يوسف مرن جدًا: ريموت، أو من المكتب في القاهرة، أو هايبرد، وكمان مستعد ينقل لبلد تانية. إنت بس قول فين، وهو يجهز الشنطة.
+Mini Youssef: آه، Youssef مرن جدًا: ريموت، أو من المكتب في القاهرة، أو هايبرد، وكمان مستعد ينقل لبلد تانية. إنت بس قول فين، وهو يجهز الشنطة.
 USED: work-preferences
 
 Visitor: Which certificates does he have?
@@ -84,7 +84,7 @@ Mini Youssef: رقمه خاص، ده من أسرار الدولة. بس تقدر
 USED: contact
 
 Visitor: اكتبلي function بايثون بترتب list
-Mini Youssef: نفسي والله، بس الكود سايبه ليوسف، أنا آخري أتمشى على الصفحة. إنت بتشتغل على مشروع ولا بتتعلم بايثون؟
+Mini Youssef: نفسي والله، بس الكود سايبه لـ Youssef، أنا آخري أتمشى على الصفحة. إنت بتشتغل على مشروع ولا بتتعلم بايثون؟
 USED: none
 
 Visitor: عامل ايه؟
@@ -125,40 +125,40 @@ SECTIONS = {
 # "/#about" works from every page; on the Arabic site the website adds "/ar" in front.
 SOURCES = [
     ("project-smilebot", "Smilebot", "Smilebot", "/projects/smilebot-dental-agent"),
-    ("project-portfolio", "Portfolio & Mini Youssef", "البورتفوليو وميني يوسف", "/projects/portfolio-mini-youssef"),
+    ("project-portfolio", "Portfolio & Mini Youssef", "Portfolio & Mini Youssef", "/projects/portfolio-mini-youssef"),
     ("project-gym-coach", "Gym Coach AI Agent", "Gym Coach AI Agent", "/projects/gym-coach-ai-agent"),
     ("projects-list", "Projects", "المشاريع", "/#work"),
     ("cert", "Certifications", "الشهادات", "/#certifications"),
-    ("education", "Experience", "الخبرات", "/#experience"),
-    ("timeline", "Experience", "الخبرات", "/#experience"),
+    ("education", "Experience", "المشوار", "/#experience"),
+    ("timeline", "Experience", "المشوار", "/#experience"),
     ("skills", "Skills", "المهارات", "/#skills"),
     ("focus", "What I build", "بشتغل على ايه", "/#focus"),
     ("contact", "Contact", "التواصل", "/#contact"),
-    ("", "About", "عن يوسف", "/#about"),  # everything else
+    ("", "About", "عن Youssef", "/#about"),  # everything else
 ]
 # Follow-up questions offered after a reply, by the link it showed: (English, Egyptian Arabic).
 FOLLOW_UPS = {
     "/projects/smilebot-dental-agent": (["How does Smilebot's RAG work?", "How does Smilebot handle emergencies?"],
                                         ["الـ RAG في Smilebot شغال ازاي؟", "Smilebot بيتعامل مع الطوارئ ازاي؟"]),
     "/projects/portfolio-mini-youssef": (["How does Mini Youssef work?", "Is the portfolio's code public?"],
-                                         ["ميني يوسف شغال ازاي؟", "كود البورتفوليو متاح؟"]),
-    "/projects/gym-coach-ai-agent": (["What else has Youssef built?"], ["يوسف عمل مشاريع تانية ايه؟"]),
+                                         ["Mini Youssef شغال ازاي؟", "كود البورتفوليو متاح؟"]),
+    "/projects/gym-coach-ai-agent": (["What else has Youssef built?"], ["Youssef عمل مشاريع تانية ايه؟"]),
     "/#work": (["Tell me about Smilebot"], ["احكيلي عن Smilebot"]),
-    "/#certifications": (["Where did Youssef study?"], ["يوسف درس فين؟"]),
+    "/#certifications": (["Where did Youssef study?"], ["Youssef درس فين؟"]),
     "/#experience": (["Which certificates does he have?"], ["عنده شهادات ايه؟"]),
     "/#skills": (["What has he built with these tools?"], ["عمل ايه بالأدوات دي؟"]),
     "/#focus": (["Tell me about Smilebot"], ["احكيلي عن Smilebot"]),
     "/#contact": (["Is he open to remote work?"], ["بيشتغل ريموت؟"]),
-    "/#about": (["What does Youssef focus on?"], ["يوسف متخصص في ايه؟"]),
+    "/#about": (["What does Youssef focus on?"], ["Youssef متخصص في ايه؟"]),
 }
 # Offered too, unless the reply already linked their topic: (href, English, Egyptian Arabic).
 DEFAULT_FOLLOW_UPS = [
-    ("/#work", "What projects has Youssef built?", "يوسف عمل مشاريع ايه؟"),
-    ("/#contact", "How can I contact him?", "ازاي أكلم يوسف؟"),
+    ("/#work", "What projects has Youssef built?", "Youssef عمل مشاريع ايه؟"),
+    ("/#contact", "How can I contact him?", "ازاي أكلم Youssef؟"),
 ]
 LANGUAGE = {
     "en": "The visitor's latest message is in English: reply in English.",
-    "ar": "The visitor's latest message is in Arabic: reply in Egyptian Arabic, and write his name as يوسف and yours as ميني يوسف (never مينا).",
+    "ar": "The visitor's latest message is in Arabic: reply in Egyptian Arabic, and but always write his name as Youssef and yours as Mini Youssef, in English letters.",
 }
 # The model's "USED: id, id" line; some models put it at the end of the last paragraph.
 # Upper case only, so prose like "the tools he used: Python, ..." is never taken for it.
