@@ -22,6 +22,10 @@ export function AssistantPanel() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
+  // The on-screen keyboard is open (phones): everything but the conversation and the input shrinks or goes.
+  const [keyboard, setKeyboard] = useState(false);
+  const hasItems = useRef(false);
+  hasItems.current = items.length > 0;
   const isMobile = useMediaQuery("(max-width: 639px)");
   const reduce = useReducedMotion();
 
@@ -34,13 +38,16 @@ export function AssistantPanel() {
     const vv = window.visualViewport;
     const panel = panelRef.current;
     if (!panelOpen || !isMobile || !vv || !panel) return;
+    let full = vv.height; // the tallest the screen has been: without the keyboard
     const fit = () => {
       if (vv.scale > 1.01) return; // the visitor is pinch-zooming
+      full = Math.max(full, vv.height);
+      setKeyboard(full - vv.height > 150 && document.activeElement === inputRef.current);
       panel.style.top = `${vv.offsetTop}px`;
       panel.style.bottom = "auto";
       panel.style.height = `${vv.height}px`;
       const log = logRef.current;
-      if (log) log.scrollTop = log.scrollHeight;
+      if (log) log.scrollTop = hasItems.current ? log.scrollHeight : 0;
     };
     fit();
     vv.addEventListener("resize", fit);
@@ -49,6 +56,7 @@ export function AssistantPanel() {
       vv.removeEventListener("resize", fit);
       vv.removeEventListener("scroll", fit);
       panel.style.top = panel.style.bottom = panel.style.height = "";
+      setKeyboard(false);
     };
   }, [panelOpen, isMobile]);
 
@@ -73,6 +81,8 @@ export function AssistantPanel() {
 
   const chips = items.length === 0 ? assistant.suggestions : suggestions;
   const isLive = mode === "live";
+  // While typing, suggestions only stay for an empty first message.
+  const showChips = chips.length > 0 && status !== "loading" && !(keyboard && (items.length > 0 || draft));
   const nearLimit = draft.length > AGENT_LIMITS.maxCharsPerMessage * 0.85;
 
   return (
@@ -80,7 +90,7 @@ export function AssistantPanel() {
       {panelOpen && (
         <>
           <motion.div
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] sm:bg-black/30"
+            className="fixed inset-0 z-50 bg-[#07090c] sm:bg-black/30 sm:backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -100,8 +110,11 @@ export function AssistantPanel() {
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
           >
             {/* header */}
-            <header className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
-              <div className="relative size-12 shrink-0 overflow-hidden rounded-2xl border border-cyan/25 bg-gradient-to-b from-cyan/10 to-transparent">
+            <header
+              className={cn("flex shrink-0 items-center gap-3 border-b border-white/[0.07] px-4", keyboard ? "py-1.5" : "py-3")}
+              style={{ paddingTop: `max(${keyboard ? "0.375rem" : "0.75rem"}, env(safe-area-inset-top))` }}
+            >
+              <div className={cn("relative shrink-0 overflow-hidden border border-cyan/25 bg-gradient-to-b from-cyan/10 to-transparent", keyboard ? "size-9 rounded-xl" : "size-12 rounded-2xl")}>
                 <AvatarArt pose={status === "loading" ? "talk" : "idle"} variant="head" className="size-full" />
                 <span aria-hidden className={cn("absolute end-1 bottom-1 size-2 rounded-full ring-2 ring-[#07090c]", mode === "offline" ? "bg-white/40" : "bg-emerald-400")} />
               </div>
@@ -138,7 +151,7 @@ export function AssistantPanel() {
             </header>
 
             {/* messages */}
-            <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5">
+            <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:py-5">
               <Message role="assistant" content={assistant.welcome} />
               {mode === "offline" && items.length === 0 && (
                 <p className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] leading-relaxed text-white/60">
@@ -175,8 +188,8 @@ export function AssistantPanel() {
             </div>
 
             {/* suggestions */}
-            {chips.length > 0 && status !== "loading" && (
-              <div className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]" aria-label={t.suggested}>
+            {showChips && (
+              <div className={cn("flex shrink-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none]", keyboard ? "pb-2" : "pb-3")} aria-label={t.suggested}>
                 {chips.map((q) => (
                   <button
                     key={q}
@@ -192,7 +205,11 @@ export function AssistantPanel() {
             )}
 
             {/* composer */}
-            <form onSubmit={submit} className="border-t border-white/[0.07] p-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+            <form
+              onSubmit={submit}
+              className={cn("shrink-0 border-t border-white/[0.07]", keyboard ? "p-2" : "p-3")}
+              style={keyboard ? undefined : { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+            >
               <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 ps-3.5 transition focus-within:border-cyan/70">
                 <label htmlFor="assistant-input" className="sr-only">
                   {t.inputLabel(profile.avatarName)}
@@ -219,13 +236,17 @@ export function AssistantPanel() {
                   <Send width={17} height={17} />
                 </button>
               </div>
-              <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10.5px] text-white/35">
-                <AvatarToggle />
-                <span className={cn(nearLimit ? "text-amber-300/80" : "hidden sm:inline")}>
-                  {nearLimit ? `${draft.length}/${AGENT_LIMITS.maxCharsPerMessage}` : t.enter}
-                </span>
-              </div>
-              <p className="mt-1.5 px-1 text-[10.5px] leading-snug text-white/35">{t.saved}</p>
+              {!keyboard && (
+                <>
+                  <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10.5px] text-white/35">
+                    <AvatarToggle />
+                    <span className={cn(nearLimit ? "text-amber-300/80" : "hidden sm:inline")}>
+                      {nearLimit ? `${draft.length}/${AGENT_LIMITS.maxCharsPerMessage}` : t.enter}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 px-1 text-[10.5px] leading-snug text-white/35">{t.saved}</p>
+                </>
+              )}
             </form>
           </motion.div>
         </>
