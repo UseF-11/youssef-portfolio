@@ -58,6 +58,8 @@ export interface Profile {
     height: number;
     /** Same photo with a transparent background, so the hero backlight shows behind the head. */
     cutout?: string;
+    /** The same cut-out relit for the white look (its rim light matches the ember disc). */
+    cutoutLight?: string;
   };
   about: {
     summary: Placeholderable[];

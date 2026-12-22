@@ -8,6 +8,7 @@ import { useContent } from "@/components/layout/LangProvider";
 import { useMediaQuery, useReducedMotion, useViewport } from "@/lib/hooks/useMedia";
 import type { AvatarPose } from "@/lib/types/content";
 import { cn } from "@/lib/utils";
+import { MixedText } from "@/components/ui/MixedText";
 import { AvatarArt } from "./AvatarArt";
 import type { AvatarMood } from "./MiniYoussef";
 
@@ -566,7 +567,7 @@ export function AvatarGuide() {
       <button
         type="button"
         onClick={() => setAvatarMinimized(false)}
-        className="glass fixed end-0 bottom-6 z-40 flex items-center gap-2 rounded-s-2xl px-2.5 py-2 text-xs text-white/80 transition hover:bg-white/15"
+        className="glass light:bg-sheet! fixed end-0 bottom-6 z-40 flex items-center gap-2 rounded-s-2xl px-2.5 py-2 text-xs text-white/80 transition hover:bg-white/15"
         aria-label={ui.avatar.show(profile.avatarName)}
       >
         <ChevronLeft width={14} height={14} />
@@ -597,12 +598,12 @@ export function AvatarGuide() {
                   type="button"
                   key={bubble.key}
                   onClick={() => openPanel()}
-                  className="max-w-[min(250px,calc(100vw-6rem))] rounded-2xl rounded-br-md border border-white/12 bg-coal/95 backdrop-blur-md px-3.5 py-2.5 text-start text-[13px] leading-snug text-white/90 shadow-lg"
+                  className="max-w-[min(250px,calc(100vw-6rem))] rounded-2xl rounded-br-md border border-white/12 bg-coal/95 light:bg-sheet backdrop-blur-md px-3.5 py-2.5 text-start text-[13px] leading-snug text-white/90 shadow-lg"
                   initial={reduce ? false : { opacity: 0, y: 8, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6 }}
                 >
-                  {bubble.message}
+                  <MixedText text={bubble.message} />
                 </motion.button>
               )}
             </AnimatePresence>
@@ -622,13 +623,13 @@ export function AvatarGuide() {
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -bottom-1.5 left-1/2 h-3 w-[86px] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,138,61,0.45),rgba(255,138,61,0.12)_60%,transparent)]"
+                  className="pointer-events-none absolute -bottom-1.5 left-1/2 h-3 w-[86px] -translate-x-1/2 rounded-[50%] light:bg-[radial-gradient(closest-side,rgba(20,17,15,0.22),transparent)] bg-[radial-gradient(closest-side,rgba(255,138,61,0.45),rgba(255,138,61,0.12)_60%,transparent)]"
                 />
                 <AvatarArt
                   ref={svgRef}
                   pose={pose}
                   mood={bubble ? "smile" : "neutral"}
-                  className="size-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.65)]"
+                  className="size-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.65)] light:drop-shadow-[0_6px_10px_rgba(20,17,15,0.25)]"
                 />
               </button>
               <button
@@ -695,7 +696,7 @@ export function AvatarGuide() {
                   key={bubble.key}
                   onClick={() => openPanel()}
                   className={cn(
-                    "glass absolute bottom-[calc(100%+10px)] w-[164px] rounded-2xl px-3.5 py-2.5 text-start text-[13px] leading-snug text-white/90 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)]",
+                    "glass light:bg-sheet! absolute bottom-[calc(100%+10px)] w-[164px] rounded-2xl px-3.5 py-2.5 text-start text-[13px] leading-snug text-white/90 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] light:shadow-[0_10px_30px_-12px_rgba(20,17,15,0.3)]",
                     "left-1/2 -translate-x-1/2",
                   )}
                   initial={reduce ? false : { opacity: 0, y: 8, scale: 0.94 }}
@@ -703,8 +704,8 @@ export function AvatarGuide() {
                   exit={{ opacity: 0, y: 4, transition: { duration: 0.2 } }}
                   transition={{ type: "spring", stiffness: 300, damping: 24 }}
                 >
-                  {bubble.message}
-                  <span className="mt-1.5 block font-mono text-[10px] tracking-wider text-accent/80 uppercase">{ui.avatar.clickToChat}</span>
+                  <MixedText text={bubble.message} />
+                  <span className="mt-1.5 block font-mono text-[10px] tracking-wider text-accent/80 uppercase light:font-sans light:text-[12px] light:tracking-normal light:text-accent light:normal-case">{ui.avatar.clickToChat}</span>
                 </motion.button>
               )}
             </AnimatePresence>
@@ -727,7 +728,7 @@ export function AvatarGuide() {
                 pose={pose}
                 mood={mood === "neutral" && bubble ? "smile" : mood}
                 moving={moving}
-                className="my-materialize h-full w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
+                className="my-materialize h-full w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)] light:drop-shadow-[0_8px_14px_rgba(20,17,15,0.25)]"
               />
               {hearts.map((h) => (
                 <svg

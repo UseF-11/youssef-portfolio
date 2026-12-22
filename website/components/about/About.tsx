@@ -12,17 +12,17 @@ export function About({ lang }: { lang: Lang }) {
   const { about } = profile;
   const photo = about.photo ?? profile.portrait;
   return (
-    <section id="about" data-section="about" aria-labelledby="about-title" className="relative border-t border-white/[0.06] bg-ink py-28 sm:py-36">
+    <section id="about" data-section="about" aria-labelledby="about-title" className="relative border-t border-white/[0.06] bg-ink py-28 sm:py-36 light:border-0 light:py-20 light:sm:py-28">
       <div className="shell">
         <SectionHeading id="about-title" index="01" kicker={t.kicker} title={t.title} />
 
         <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           {/* portrait card */}
           <Reveal className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-coal">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-coal light:border-0 light:bg-[#d9d7d4]">
               <AboutPhoto src={photo.src} alt={photo.alt} label={t.photoLabel} title={t.photoTitle} hint={t.photoHint} />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
-              <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
+              <div className="on-dark pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
+              <div className="on-dark pointer-events-none absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xl font-light">{profile.name}</p>
                   <p className="font-mono text-xs text-accent">{profile.title}</p>
@@ -44,7 +44,7 @@ export function About({ lang }: { lang: Lang }) {
               ))}
             </div>
 
-            <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
+            <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 light:gap-x-10 light:gap-y-0 light:rounded-none light:border-0 light:bg-transparent">
               <Fact label={t.experience} delay={0}>
                 <Editable value={about.experienceSummary} />
               </Fact>
@@ -90,7 +90,7 @@ export function About({ lang }: { lang: Lang }) {
                 </Fact>
               )}
               <Fact label={t.interests} delay={0.2} wide>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="tags flex flex-wrap gap-2">
                   {about.interests.map((t) => (
                     <li key={t} className="rounded-full border border-white/10 px-3 py-1 text-[13px] text-white/80">
                       {t}
@@ -108,9 +108,9 @@ export function About({ lang }: { lang: Lang }) {
 
 function Fact({ label, children, delay, wide }: { label: string; children: React.ReactNode; delay: number; wide?: boolean }) {
   return (
-    <Reveal delay={delay} className={`bg-coal p-6 ${wide ? "sm:col-span-2" : ""}`}>
-      <dt className="kicker mb-3 !text-[11px]">{label}</dt>
-      <dd className="text-[15px] leading-relaxed text-white/85">{children}</dd>
+    <Reveal delay={delay} className={`bg-coal p-6 light:border-t light:border-white/20 light:bg-transparent light:px-0 light:py-5 ${wide ? "sm:col-span-2" : ""}`}>
+      <dt className="kicker mb-3 !text-[11px] light:mb-1 light:!text-[14px]">{label}</dt>
+      <dd className="text-[15px] leading-relaxed text-white/85 light:text-[17px]">{children}</dd>
     </Reveal>
   );
 }

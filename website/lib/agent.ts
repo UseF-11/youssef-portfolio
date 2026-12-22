@@ -21,6 +21,8 @@ export interface AgentRequest {
   context?: { section?: string; path?: string };
   /** A random id for one chat, so its saved messages can be read together. */
   conversation?: string;
+  /** What the visitor chats from (lib/device.ts), e.g. "iPhone · Safari". Saved with the message. */
+  device?: string;
 }
 
 export interface AgentSource {
@@ -56,6 +58,7 @@ export const AGENT_LIMITS = {
   maxReplyChars: 4000,
   maxSuggestionChars: 120,
   maxSourceLabelChars: 40,
+  maxDeviceChars: 80,
 } as const;
 
 type Parsed = { ok: true; value: AgentRequest } | { ok: false; message: string };
@@ -97,7 +100,11 @@ export function parseAgentRequest(input: unknown): Parsed {
   }
   const conversation =
     typeof body.conversation === "string" && /^[A-Za-z0-9-]{8,64}$/.test(body.conversation) ? body.conversation : undefined;
-  return { ok: true, value: { messages, context, conversation } };
+  const device =
+    typeof body.device === "string"
+      ? body.device.replace(/[^\p{L}\p{N} .,()+/·_-]/gu, "").trim().slice(0, AGENT_LIMITS.maxDeviceChars) || undefined
+      : undefined;
+  return { ok: true, value: { messages, context, conversation, device } };
 }
 
 /** Only links inside the site: "#section" or "/path" (never "//host", "/\host" or another origin). */

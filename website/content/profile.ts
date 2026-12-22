@@ -33,6 +33,7 @@ export const profile: Profile = {
     // Hero version: background removed (so the backlight sits behind the head) with
     // the photoreal visor built into the image.
     cutout: "/avatars/youssef-portrait-visor-hd.webp",
+    cutoutLight: "/avatars/youssef-portrait-visor-light.webp",
     width: 896,
     height: 1200,
   },

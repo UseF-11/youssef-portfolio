@@ -20,6 +20,8 @@ import { INTRO_KEY, makeTimeline, TIMINGS } from "./timings";
  *              left on the real visor and dissolves into it; the Y node glides to
  *              the logo in the top bar
  *  5 land-in   the hero settles (CSS, driven by classes on <html>)
+ * In the white look the ground is white and the drawing is ink: the hero's orange disc grows
+ * behind the visor instead of the glow, flies down with it, and parts with the two halves.
  * Click, scroll, Space/Esc/any key or SKIP goes straight to the settled hero.
  * All timing comes from TIMINGS (./timings.ts).
  */
@@ -29,6 +31,7 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const EASE_FLY = [0.65, 0, 0.35, 1] as const;
 const HOT = "#ffd2ad";
 const ACCENT = "#ff8a3d";
+const INK = "#14110f";
 const STATUS = "Agent online //";
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#*+";
 
@@ -91,7 +94,7 @@ type Geo = ReturnType<typeof makeGeo>;
  * Screen geometry. The visor is drawn large at the centre (D px per unit), then
  * flies to `tgt`: where the real visor will sit once the portrait has settled.
  */
-function makeGeo(vw: number, vh: number, portrait: DOMRect | null, zoom: number) {
+function makeGeo(vw: number, vh: number, portrait: DOMRect | null, zoom: number, discRect: DOMRect | null) {
   const D = Math.min(vw * 0.92, 780) / VB.w;
   let tgt = { x: 0, y: 0, s: 1, seam: vh / 2 };
   if (portrait && portrait.width > 0) {
@@ -124,7 +127,9 @@ function makeGeo(vw: number, vh: number, portrait: DOMRect | null, zoom: number)
     if (Math.abs(x) < (VB.w / 2) * D && Math.abs(y) < (VB.h / 2) * D) continue;
     stars.push({ x, y, r: 0.8 + rnd() * 0.9, d: Math.hypot(x, y) / R });
   }
-  return { vw, vh, D, tgt, links, stars, R };
+  // the hero's disc, only shown in the white look: centre and diameter, screen px
+  const disc = discRect && discRect.width > 0 ? { x: discRect.left + discRect.width / 2, y: discRect.top + discRect.height / 2, d: discRect.width } : null;
+  return { vw, vh, D, tgt, links, stars, R, disc };
 }
 
 /** Text that decodes from random glyphs, left to right. */
@@ -172,7 +177,8 @@ export function VisorBootOverlay() {
 
     const portrait = document.querySelector<HTMLElement>("[data-portrait]");
     const zoom = portrait ? parseFloat(getComputedStyle(portrait).scale) || 1 : 1;
-    setGeo(makeGeo(window.innerWidth, window.innerHeight, portrait?.getBoundingClientRect() ?? null, zoom));
+    const disc = portrait?.querySelector(".hero-disc")?.getBoundingClientRect() ?? null;
+    setGeo(makeGeo(window.innerWidth, window.innerHeight, portrait?.getBoundingClientRect() ?? null, zoom, disc));
     setStatus(false);
     setLeaving(false);
 
@@ -199,7 +205,8 @@ export function VisorBootOverlay() {
       const rig = scope.current?.querySelector<HTMLElement>("[data-intro-rig]");
       const target = document.querySelector<SVGElement>("[data-primary-nav] [data-home-link] svg");
       if (!logo || !rig) return;
-      if (!target) return void animate(logo, { opacity: 0 }, { duration: 0.3 });
+      // phones have no logo in the bar: the Y just fades
+      if (!target?.getClientRects().length) return void animate(logo, { opacity: 0 }, { duration: 0.3 });
       const a = logo.getBoundingClientRect();
       const b = target.getBoundingClientRect();
       const s = a.width / logo.offsetWidth || 1; // how much the rig shrinks it now
@@ -288,6 +295,7 @@ export function VisorBootOverlay() {
             style={geo ? ({ "--at": `50% ${side === "top" ? geo.vh / 2 : geo.vh / 2 - seam!}px` } as CSSProperties) : undefined}
           />
           <div className="vbi-grain absolute -inset-[50%]" />
+          {geo?.disc && <Disc geo={geo} T={T} offset={side === "top" ? 0 : seam!} />}
         </motion.div>
       ))}
 
@@ -379,6 +387,24 @@ export function VisorBootOverlay() {
 
 type TL = ReturnType<typeof makeTimeline>;
 
+/** White look: the hero's disc. Each half of the screen holds a copy, so it parts with them and uncovers the real one. */
+function Disc({ geo, T, offset }: { geo: Geo; T: TL; offset: number }) {
+  const { x, y, d } = geo.disc!;
+  const dx = geo.vw / 2 - x;
+  const dy = geo.vh / 2 - y;
+  const end = T.at(4, 0);
+  const times = [0, T.at(1, 0.7), T.at(2, 0.3), T.at(2, 0.9), T.at(3, 0.55), end].map((t) => t / end);
+  return (
+    <motion.div
+      className="hero-disc"
+      style={{ left: x - d / 2, top: y - d / 2 - offset, width: d }}
+      initial={{ x: dx, y: dy, scale: 0 }}
+      animate={{ x: [dx, dx, dx, dx, dx, 0], y: [dy, dy, dy, dy, dy, 0], scale: [0, 0.3, 0.3, 0.86, 0.86, 1] }}
+      transition={{ duration: end, times, ease: [EASE_OUT, "linear", EASE_OUT, "linear", EASE_FLY] }}
+    />
+  );
+}
+
 /** Stars lit by the radar ring, and four faint links with one wave of data packets. */
 function Backdrop({ geo, T }: { geo: Geo; T: TL }) {
   const { vw, vh, stars, links } = geo;
@@ -398,10 +424,11 @@ function Backdrop({ geo, T }: { geo: Geo; T: TL }) {
         return (
           <motion.circle
             key={i}
+            className="vbi-star"
             cx={s.x}
             cy={s.y}
             r={s.r}
-            fill="#fff"
+            fill="rgb(var(--fg))"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.15, 0.9, 0.2] }}
             transition={{ duration: lit + 0.45, times: [0, Math.min(0.3, (lit / (lit + 0.45)) * 0.6), lit / (lit + 0.45), 1] }}
@@ -423,7 +450,7 @@ function Backdrop({ geo, T }: { geo: Geo; T: TL }) {
           <motion.path
             d={l.d}
             fill="none"
-            stroke="rgb(255 255 255 / 0.1)"
+            stroke="rgb(var(--fg) / 0.1)"
             strokeWidth={1}
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
@@ -432,7 +459,7 @@ function Backdrop({ geo, T }: { geo: Geo; T: TL }) {
           <motion.path
             d={l.d}
             fill="none"
-            stroke={HOT}
+            stroke="var(--vbi-packet)"
             strokeWidth={1.6}
             strokeLinecap="round"
             pathLength={1}
@@ -484,6 +511,9 @@ function Laser({ geo, T }: { geo: Geo; T: TL }) {
 function Rig({ geo, T }: { geo: Geo; T: TL }) {
   const split = T.at(4, 0);
   const lock = T.at(3, 0.4);
+  // white look: the glass is solid, so it waits for the real visor and dissolves into it
+  const glassIn = T.at(2, 0.75);
+  const glassOut = geo.disc ? T.at(4, 0.85) : split + 0.15;
   const r1 = 42;
   const r2 = 54;
   const { x: nx, y: ny } = NODE;
@@ -521,17 +551,18 @@ function Rig({ geo, T }: { geo: Geo; T: TL }) {
         {/* glass */}
         <motion.path
           d={VISOR}
+          className="vbi-glass"
           fill="url(#vbi-glass)"
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 1, 1, 0] }}
-          transition={{ delay: T.at(2, 0.75), duration: split + 0.15 - T.at(2, 0.75), times: [0, 0.15, 0.95, 1] }}
+          transition={{ delay: glassIn, duration: glassOut - glassIn, times: [0, 0.15, geo.disc ? 0.88 : 0.95, 1] }}
         />
         <LensCode T={T} />
 
         {/* outline: drawn as the laser snaps back; left on the real visor after the split, then dissolves */}
         {[
           { stroke: ACCENT, width: 6, base: 0.2 },
-          { stroke: HOT, width: 1.5, base: 1 },
+          { stroke: "var(--vbi-outline)", width: 1.5, base: 1 },
         ].map((o) => (
           <motion.path
             key={o.width}
@@ -586,7 +617,7 @@ function Rig({ geo, T }: { geo: Geo; T: TL }) {
               key={`${sx}${sy}`}
               d={`M${cx} ${cy - sy * 22} V${cy} H${cx - sx * 22}`}
               fill="none"
-              stroke="rgb(255 255 255 / 0.55)"
+              stroke="rgb(var(--fg) / 0.55)"
               strokeWidth={1.2}
               style={ns}
               initial={{ opacity: 0, rotate: -90 * sx * sy, scale: 1.6 }}
@@ -674,7 +705,7 @@ function Rig({ geo, T }: { geo: Geo; T: TL }) {
           top: (ny - VB.y - NODE.size / 2) * geo.D,
         }}
       >
-        <YNode T={T} />
+        <YNode T={T} light={!!geo.disc} />
       </div>
     </motion.div>
   );
@@ -743,18 +774,28 @@ function LensCode({ T }: { T: TL }) {
 }
 
 /** The Y node draws itself branch by branch, with a hot tip, then snaps at its centre. */
-function YNode({ T }: { T: TL }) {
+function YNode({ T, light }: { T: TL; light: boolean }) {
   const draw = T.dur(1, 0.4);
   const start = (i: number) => T.at(1, 0.08 + i * 0.1);
   const snap = T.at(1, 0.78);
+  // white look: ink on the disc, warm while it sits on the dark glass, ink again on its way to the logo
+  const glass = T.at(2, 0.78);
+  const split = T.at(4, 0);
+  const end = split + 0.12;
   return (
-    <svg viewBox="0 0 24 24" className="vbi-ynode size-full overflow-visible">
+    <motion.svg
+      viewBox="0 0 24 24"
+      className="vbi-ynode size-full overflow-visible"
+      initial={{ color: light ? INK : HOT }}
+      animate={light ? { color: [INK, INK, HOT, HOT, INK] } : undefined}
+      transition={{ duration: end, times: [0, glass / end, (glass + 0.1) / end, split / end, 1] }}
+    >
       {BRANCHES.map((d, i) => (
         <g key={d}>
           <motion.path
             d={d}
             fill="none"
-            stroke={HOT}
+            stroke="currentColor"
             strokeWidth={1.6}
             strokeLinecap="round"
             initial={{ pathLength: 0 }}
@@ -777,7 +818,7 @@ function YNode({ T }: { T: TL }) {
             cx={ENDS[i][0]}
             cy={ENDS[i][1]}
             r={2.1}
-            fill={HOT}
+            fill="currentColor"
             initial={{ scale: 0 }}
             animate={{ scale: [0, 1.4, 1] }}
             transition={{ delay: start(i) + draw * 0.9, duration: 0.25 }}
@@ -788,7 +829,7 @@ function YNode({ T }: { T: TL }) {
         cx={12}
         cy={12.5}
         r={1.7}
-        fill={ACCENT}
+        fill="var(--vbi-core)"
         initial={{ scale: 0 }}
         animate={{ scale: [0, 2.2, 1] }}
         transition={{ delay: snap, duration: 0.26, ease: "easeOut" }}
@@ -798,12 +839,12 @@ function YNode({ T }: { T: TL }) {
         cy={12.5}
         r={2}
         fill="none"
-        stroke={ACCENT}
+        stroke="var(--vbi-core)"
         strokeWidth={0.6}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: [0.5, 5], opacity: [1, 0] }}
         transition={{ delay: snap, duration: 0.4, ease: "easeOut" }}
       />
-    </svg>
+    </motion.svg>
   );
 }

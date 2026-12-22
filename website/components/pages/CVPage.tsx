@@ -13,7 +13,7 @@ export function CVPage({ lang }: { lang: Lang }) {
   if (!profile.cvUrl || pages.length === 0) notFound();
 
   return (
-    <article data-section="cv" className="bg-ink">
+    <article data-section="cv" className="stone bg-ink">
       <div className="shell pt-28 pb-24 sm:pt-36">
         <Link href={localePath(lang, "/")} className="mb-8 inline-flex items-center gap-2 font-mono text-xs tracking-widest text-white/60 uppercase transition hover:text-white">
           <ArrowLeft width={14} height={14} /> {t.back}
@@ -29,7 +29,7 @@ export function CVPage({ lang }: { lang: Lang }) {
           {pages.map((pg, i) => (
             <div
               key={pg.src}
-              className="w-full max-w-[860px] overflow-hidden rounded-2xl border border-white/10 bg-white shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] select-none"
+              className="w-full max-w-[860px] overflow-hidden rounded-2xl border border-white/10 bg-[#fff] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] light:shadow-[0_30px_80px_-40px_rgba(20,17,15,0.35)] select-none"
             >
               <Image
                 src={pg.src}

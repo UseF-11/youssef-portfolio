@@ -14,8 +14,8 @@ def main() -> int:
         print("Set NEON_DATABASE_URL in agent/.env first.")
         return 1
     rows = history.latest(int(sys.argv[1]) if len(sys.argv) > 1 else 30)
-    for created_at, conversation, page, question, reply, answered_by in rows:
-        print(f"{created_at.astimezone():%Y-%m-%d %H:%M}  chat {(conversation or '-')[:8]}  {page or '-'}  [{answered_by}]")
+    for created_at, conversation, device, page, question, reply, answered_by in rows:
+        print(f"{created_at.astimezone():%Y-%m-%d %H:%M}  chat {(conversation or '-')[:8]}  {device or '-'}  {page or '-'}  [{answered_by}]")
         print(f"  Visitor:      {question}")
         print(f"  Mini Youssef: {reply}\n")
     print(f"{len(rows)} messages")

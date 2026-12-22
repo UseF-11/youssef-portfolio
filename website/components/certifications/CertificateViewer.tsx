@@ -62,7 +62,7 @@ export function CertificateViewer({
           aria-modal="true"
           aria-labelledby="cert-title"
           tabIndex={-1}
-          className="fixed inset-0 z-[60] flex outline-none flex-col bg-black/90 backdrop-blur-md lg:flex-row"
+          className="on-dark fixed inset-0 z-[60] flex outline-none flex-col bg-black/90 backdrop-blur-md lg:flex-row"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

@@ -10,6 +10,7 @@
 
 import hashlib
 import json
+import re
 
 import numpy as np
 import psycopg
@@ -165,7 +166,7 @@ The knowledge base is in English, written in Youssef's voice. It covers: his pro
 
 Rules:
 - Use the conversation, and the page the visitor is on, to resolve references such as "it", "that" or "this project".
-- Write the query in English, whatever language the visitor used, Egyptian Arabic included.
+- Write the query in English, whatever language the visitor used, Egyptian Arabic included, also when it is typed in English letters ("bysht8al fen").
 - Use the words the knowledge base would use: project names, tools and topics.
 - 5 to 15 words. Reply with the query only, no quotes or explanation."""
 
@@ -195,14 +196,19 @@ def rewrite_query(messages: list[dict], page: str = "") -> str:
     return query[:300] or question
 
 
+# Egyptian Arabic typed in English letters ("youssef bysht8al fen?", "3ando shehadat eh"): digits stand for
+# letters inside words. Something like "GPT4" matches too, which only costs one rewrite.
+FRANCO = re.compile(r"\b(?:[a-z]*[2375689][a-z]{2,}|[a-z]{2,}[2375689][a-z]*|ezz?ay\w*|e+h|fe+n|msh|mesh|leh|kam|bta3\w*)\b", re.I)
+
+
 def retrieve_for_chat(messages: list[dict], k: int = 5, page: str = "") -> tuple[str, list[dict]]:
     """Searches for the latest message. A follow-up (there's earlier conversation) or a question
-    asked on a project page is rewritten first, then searched with both the rewrite and the
+    asked on a project page or in Arabic typed in English letters is rewritten first, then searched with both the rewrite and the
     original words, taking the results in turns, the rewrite first (scores from two different
     queries don't compare). A first question on its own is searched as written: Gemini already
     matches Egyptian Arabic to the English chunks. Returns (query, k hits)."""
     question = messages[-1]["content"]
-    query = rewrite_query(messages, page) if len(messages) > 1 or page else question
+    query = rewrite_query(messages, page) if len(messages) > 1 or page or FRANCO.search(question) else question
     texts = [query] if query == question else [query, question]
     results = [nearest(vector, k) for vector in embed(texts, "RETRIEVAL_QUERY")]
     merged: dict[str, dict] = {}

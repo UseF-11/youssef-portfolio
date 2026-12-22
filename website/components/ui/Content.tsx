@@ -43,12 +43,12 @@ export function SectionHeading({
   return (
     <header className="mb-14 flex flex-col gap-8 md:mb-20 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
-        <Reveal as="p" className="kicker mb-6 flex items-center gap-3">
-          <span className="text-accent">{index}</span>
-          <span aria-hidden className="h-px w-10 bg-white/20" />
+        <Reveal as="p" className="kicker mb-6 light:mb-3 flex items-center gap-3">
+          <span className="text-accent light:hidden">{index}</span>
+          <span aria-hidden className="h-px w-10 bg-white/20 light:hidden" />
           {kicker}
         </Reveal>
-        <h2 id={id} className="tech-type text-[clamp(1.7rem,4.8vw,3.4rem)]">
+        <h2 id={id} className="tech-type text-[clamp(1.7rem,4.8vw,3.4rem)] light:text-[clamp(1.9rem,5.4vw,4.25rem)] light:font-medium">
           <ScrambleText text={title} />
         </h2>
       </div>

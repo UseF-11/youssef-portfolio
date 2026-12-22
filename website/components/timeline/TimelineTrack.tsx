@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * reaches it the dot lights up and the entry (`[data-tl-item]`) gets
  * `data-on`, which rolls its title in (styles in globals.css).
  *
- * Centred between alternating entries from `md` up, along the starting edge below.
+ * Centred between alternating entries from `md` up, along the starting edge below. The white look
+ * sets `--tl-x`: the line runs after the dates and every entry sits on one side of it.
  * Without JS, or with reduced motion, the line is drawn in full and every entry
  * is visible.
  */
@@ -36,8 +37,11 @@ function measure(list: HTMLElement): Layout | null {
   const h = list.clientHeight;
   if (!w || !h) return null;
   const wide = window.matchMedia("(min-width: 768px)").matches;
-  const edge = getComputedStyle(list).direction === "rtl" ? w - 12 : 12;
-  const cx = wide ? w / 2 : edge;
+  const style = getComputedStyle(list);
+  const rtl = style.direction === "rtl";
+  const share = parseFloat(style.getPropertyValue("--tl-x")) || 0.5; // where the line runs, from the starting edge
+  const x0 = wide ? w * share : 12;
+  const cx = rtl ? w - x0 : x0;
   const amp = wide ? 14 : 5;
   const items = Array.from(list.querySelectorAll<HTMLElement>("[data-tl-item]"));
   const listTop = list.getBoundingClientRect().top;

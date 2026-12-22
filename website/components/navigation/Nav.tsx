@@ -9,6 +9,7 @@ import { AvatarArt } from "@/components/avatar/AvatarArt";
 import { useHoverScramble } from "@/components/effects/ScrambleText";
 import { Monogram } from "@/components/ui/Icons";
 import { useContent } from "@/components/layout/LangProvider";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { englishPath, localePath } from "@/lib/i18n";
 import { useDialog } from "@/lib/hooks/useDialog";
 import { cn } from "@/lib/utils";
@@ -50,15 +51,26 @@ export function Nav() {
         data-primary-nav=""
         className={cn(
           // absolute, not fixed: the buttons stay at the top of the page and scroll away with it
-          "absolute inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4 transition-opacity duration-700 sm:h-20 sm:px-8",
+          "absolute inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4 max-[374px]:px-3 transition-opacity duration-700 sm:h-20 sm:px-8",
           visible ? "opacity-100" : "opacity-0",
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          {/* phones: the chat takes the name's place; the way home is in the menu */}
+          <button
+            type="button"
+            onClick={() => openPanel()}
+            className="glass flex h-10 min-w-0 items-center gap-1.5 rounded-full ps-1 pe-3 max-[339px]:px-2.5 text-[13.5px] max-[339px]:text-[13px] font-medium transition-transform duration-150 active:scale-[0.98] sm:hidden"
+          >
+            <span className="size-7.5 shrink-0 overflow-hidden rounded-full bg-white/5 max-[339px]:hidden">
+              <AvatarArt pose="idle" variant="head" className="size-full" />
+            </span>
+            <span className="truncate">{ui.ask(profile.avatarName)}</span>
+          </button>
           <Link
             href={home}
             data-home-link=""
-            className="glass flex h-10 items-center gap-2.5 rounded-[13px] px-4 text-[15px] font-medium tracking-tight transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-[0.98] sm:h-12 sm:rounded-[14px] sm:px-5"
+            className="glass hidden h-10 items-center gap-2.5 rounded-[13px] px-4 text-[15px] font-medium tracking-tight transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-[0.98] sm:flex sm:h-12 sm:rounded-[14px] sm:px-5 light:rounded-full light:sm:rounded-full"
             aria-label={`${profile.name} — ${ui.home}`}
           >
             <Monogram />
@@ -66,7 +78,7 @@ export function Nav() {
           </Link>
 
           {/* desktop expanding menu pill */}
-          <div className={cn("glass hidden h-12 items-center overflow-hidden rounded-[14px] lg:flex")}>
+          <div className={cn("glass hidden h-12 items-center overflow-hidden rounded-[14px] light:rounded-full lg:flex")}>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
@@ -96,13 +108,14 @@ export function Nav() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="ms-1.5 flex shrink-0 items-center gap-1.5 sm:ms-0 sm:gap-2">
+          <ThemeToggle className="glass size-10 rounded-[13px] light:rounded-full transition hover:bg-white/15 sm:size-12 sm:rounded-full" />
           {/* a plain link: each language has its own <html lang dir>, so the page reloads */}
           <a
             href={otherHref}
             hrefLang={other}
             lang={other}
-            className="glass grid h-10 place-items-center rounded-[13px] px-3.5 text-[14px] transition hover:bg-white/15 sm:h-12 sm:rounded-full sm:px-5 sm:text-[15px]"
+            className="glass grid h-10 place-items-center rounded-[13px] light:rounded-full px-3.5 max-[374px]:px-2.5 text-[14px] transition hover:bg-white/15 sm:h-12 sm:rounded-full sm:px-5 sm:text-[15px]"
           >
             {ui.otherLanguage}
           </a>
@@ -119,7 +132,7 @@ export function Nav() {
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="glass grid size-10 place-items-center rounded-[13px] lg:hidden"
+            className="glass grid size-10 place-items-center rounded-[13px] light:rounded-full lg:hidden"
             aria-label={ui.openMenu}
             aria-expanded={mobileOpen}
           >
@@ -142,10 +155,10 @@ export function Nav() {
             exit={{ opacity: 0 }}
           >
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2.5 text-[15px] font-medium">
+              <Link href={home} onClick={() => setMobileOpen(false)} className="flex h-10 items-center gap-2.5 text-[15px] font-medium" aria-label={`${profile.name} — ${ui.home}`}>
                 <Monogram /> {profile.name}
-              </span>
-              <button type="button" onClick={() => setMobileOpen(false)} className="glass grid size-10 place-items-center rounded-[13px]" aria-label={ui.closeMenu}>
+              </Link>
+              <button type="button" onClick={() => setMobileOpen(false)} className="glass grid size-10 place-items-center rounded-[13px] light:rounded-full" aria-label={ui.closeMenu}>
                 <Burger open />
               </button>
             </div>
@@ -157,7 +170,7 @@ export function Nav() {
                     onClick={() => setMobileOpen(false)}
                     className="flex items-baseline gap-4 py-2 text-[clamp(2rem,9vw,3.2rem)] font-light tracking-tight text-white/85 hover:text-white"
                   >
-                    <span className="font-mono text-xs text-accent">0{i + 1}</span>
+                    <span className="font-mono text-xs text-accent light:hidden">0{i + 1}</span>
                     {item.label}
                   </a>
                 </motion.li>
@@ -194,7 +207,7 @@ function NavLink({ href, label, active }: { href: string; label: string; active:
     >
       <span className="sr-only">{label}</span>
       <span aria-hidden>{text}</span>
-      {active && <span aria-hidden className="absolute start-0 -bottom-1.5 h-px w-full bg-accent shadow-[0_0_8px_#ff8a3d]" />}
+      {active && <span aria-hidden className="absolute start-0 -bottom-1.5 h-px w-full bg-accent shadow-[0_0_8px_#ff8a3d] light:shadow-none" />}
     </a>
   );
 }

@@ -53,7 +53,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
 
       <div className="shell py-16 sm:py-24">
         {/* meta & links */}
-        <Reveal className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-4">
+        <Reveal className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-4 light:gap-x-10 light:gap-y-0 light:rounded-none light:border-0 light:bg-transparent">
           <Meta label={t.year}><Editable value={p.year} /></Meta>
           <Meta label={t.role}><Editable value={p.role} /></Meta>
           <Meta label={t.stack} wide>{p.technologies.join(" · ")}</Meta>
@@ -70,13 +70,13 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
 
         {(p.problem || p.solution) && (
         <div className="mt-20 grid gap-5 md:grid-cols-2">
-          <Reveal className="rounded-2xl border border-white/[0.08] bg-coal p-7">
+          <Reveal className="stone rounded-2xl border border-white/[0.08] bg-coal p-7 light:border-0 light:sm:p-9">
             <h2 className="kicker mb-4 !text-white/55">{t.problem}</h2>
-            <p className="text-[16px] leading-relaxed text-white/75">{p.problem}</p>
+            <p className="text-[16px] leading-relaxed text-white/75 light:text-lg light:text-white/85">{p.problem}</p>
           </Reveal>
-          <Reveal delay={0.08} className="rounded-2xl border border-accent/20 bg-accent/[0.04] p-7">
+          <Reveal delay={0.08} className="ember rounded-2xl border border-accent/20 bg-accent/[0.04] p-7 light:border-0 light:bg-ink light:sm:p-9">
             <h2 className="kicker mb-4 !text-accent">{t.solution}</h2>
-            <p className="text-[16px] leading-relaxed text-white/80">{p.solution}</p>
+            <p className="text-[16px] leading-relaxed text-white/80 light:text-lg light:text-white">{p.solution}</p>
           </Reveal>
         </div>
         )}
@@ -89,11 +89,11 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
             <Reveal as="p" delay={0.05} className="text-[16px] leading-relaxed text-white/70">{p.architecture.summary}</Reveal>
           </div>
           <ol className="relative mt-12 grid gap-4 md:grid-cols-4" data-anim>
-            <svg aria-hidden className="absolute start-0 top-8 hidden h-px w-full md:block" preserveAspectRatio="none">
+            <svg aria-hidden className="absolute start-0 top-8 hidden h-px w-full md:block light:hidden light:md:hidden" preserveAspectRatio="none">
               <line x1="0" y1="0.5" x2="100%" y2="0.5" stroke="rgba(255,138,61,0.5)" className="anim-flow" />
             </svg>
             {p.architecture.stages.map((s, k) => (
-              <Reveal as="li" key={s.label} delay={k * 0.1} className="relative rounded-2xl border border-white/10 bg-coal p-5">
+              <Reveal as="li" key={s.label} delay={k * 0.1} className="relative rounded-2xl border border-white/10 bg-coal p-5 light:rounded-none light:border-0 light:border-t-2 light:border-accent light:bg-transparent light:px-0">
                 <span className="grid size-6 place-items-center rounded-full bg-accent font-mono text-[11px] text-black">{k + 1}</span>
                 <p className="mt-4 text-lg">{s.label}</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-dim">{s.detail}</p>
@@ -109,7 +109,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
             <ul className="space-y-4">
               {p.contributions.map((c, k) => (
                 <Reveal as="li" key={k} delay={k * 0.05} className="flex gap-4 border-b border-white/[0.07] pb-4 text-[16px] text-white/80">
-                  <span className="font-mono text-xs text-accent">{String(k + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-xs text-accent light:hidden">{String(k + 1).padStart(2, "0")}</span>
                   {c}
                 </Reveal>
               ))}
@@ -137,7 +137,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
           )}
         </div>
 
-        <Reveal className="mt-24 flex flex-col items-start gap-5 rounded-3xl border border-white/10 bg-coal p-8 sm:flex-row sm:items-center sm:justify-between">
+        <Reveal className="mt-24 flex flex-col items-start gap-5 stone rounded-3xl border border-white/10 bg-coal p-8 light:border-0 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xl font-light">{t.curious}</p>
           <AskButton question={t.question(p.title)} />
         </Reveal>
@@ -161,8 +161,8 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
 
 function Meta({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={`bg-coal p-5 ${wide ? "sm:col-span-2" : ""}`}>
-      <p className="kicker mb-2 !text-[10.5px]">{label}</p>
+    <div className={`bg-coal p-5 light:border-t light:border-white/20 light:bg-transparent light:px-0 light:py-4 ${wide ? "sm:col-span-2" : ""}`}>
+      <p className="kicker mb-2 !text-[10.5px] light:mb-1 light:!text-[14px]">{label}</p>
       <p className="text-[15px] text-white/85">{children}</p>
     </div>
   );

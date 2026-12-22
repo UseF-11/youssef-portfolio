@@ -50,15 +50,17 @@ committed).
 ## Read visitors' messages
 
 Every question and reply is saved in the `messages` table in Neon, with the language, the page,
-the model that answered and a random id for the conversation. No name, IP address or account is
-saved, and the chat tells visitors that chats are saved.
+the model that answered, a random id for the conversation and the kind of device, in `device`:
+`iPhone · Safari` or `Android SM-S918B · Chrome` (iPhones don't say which model they are). No
+visitor's name, IP address or account is saved, and the chat tells visitors that chats are saved.
 
 ```powershell
 .\.venv\Scripts\python messages.py       # the last 30
 .\.venv\Scripts\python messages.py 100
 ```
 
-Or open the table in the Neon dashboard. `upload.py` creates it. If saving fails, the visitor
+Or open the table in the Neon dashboard. `upload.py` creates it, and adds new columns
+to an older one (run it before you redeploy). If saving fails, the visitor
 still gets the reply.
 
 ## Try things in the notebook (optional)
@@ -73,14 +75,15 @@ edit the code there. If VS Code shows old cells with a dot on the tab, run **Fil
 `answer(messages, context)` in `mini_youssef/agent.py`:
 
 1. **Input guardrails** (`guardrails.py`): long messages and attempts to change the rules or read
-   the system prompt (English and Egyptian Arabic) get a fixed reply without reaching a model;
+   the system prompt (English and Egyptian Arabic, however it is spelled) get a fixed reply
+   without reaching a model;
    invisible characters and rule-changing turns in the history are removed.
 2. **Search** (`search.py`): the 5 closest chunks in Neon. Follow-ups ("and what tools did it
-   use?") and questions on a project page are rewritten into a full query by Groq's
+   use?"), questions on a project page and Arabic typed in English letters are rewritten into a full query by Groq's
    `gpt-oss-20b` first.
 3. **Answer** (`models.py`): `gemini-helium`, then `gemini-3.5-flash-lite`, then Groq's
    `gpt-oss-120b` and `qwen3.8-27b`. It moves on when a model's free quota is used up (that
-   model then rests for a minute), it's overloaded or too slow. Each Gemini model gets 10
+   model then rests for a minute), it's overloaded or too slow (a timeout rests it too), or its reply was cut short. Each Gemini model gets 10
    seconds (Google's minimum) and is skipped when that would leave Groq under 4 seconds of the
    25 an answer may take. Helium's free plan allows 5 requests a minute and a small number a
    day, so most of a busy day is answered by Flash-Lite.
@@ -91,10 +94,12 @@ edit the code there. If VS Code shows old cells with a dot on the tab, run **Fil
    Small talk and jokes are welcome, but
    he gives no facts, advice or opinions about anything outside Youssef. About Youssef: only facts
    from the knowledge (no padding, no praise it doesn't back), Youssef in the third
-   person, the visitor's language, plain text, no phone number.
+   person, the visitor's language, plain text, no phone number. He promises nothing for Youssef, and
+   saying "I'm Youssef" unlocks nothing.
 5. **Output guardrails**: Markdown becomes plain text; emails, links and long numbers that aren't
    in the knowledge are removed, and mobile-shaped numbers always are; a reply that leaks the
-   system prompt isn't shown. The model names the chunks it used; they become the link chips
+   system prompt, or repeats eight words of its rules in a row, isn't shown. Arabic replies get
+   Arabic punctuation and a space before English words. The model names the chunks it used; they become the link chips
    under the reply and pick the suggested next questions.
 
 The server logs which model answered and what a guardrail did, never what the visitor wrote (that is only in the `messages` table).

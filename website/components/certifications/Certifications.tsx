@@ -8,7 +8,7 @@ export function Certifications({ lang }: { lang: Lang }) {
   const t = ui.certifications;
   if (!certifications.length) return null;
   return (
-    <section id="certifications" data-section="certifications" aria-labelledby="certifications-title" className="relative border-t border-white/[0.06] bg-ink py-28 sm:py-36">
+    <section id="certifications" data-section="certifications" aria-labelledby="certifications-title" className="stone relative border-t border-white/[0.06] bg-ink py-28 sm:py-36 light:border-0 light:py-20 light:sm:py-28">
       <div className="shell">
         <SectionHeading
           id="certifications-title"

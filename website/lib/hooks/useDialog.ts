@@ -57,6 +57,9 @@ export function useDialog(
       clearTimeout(t);
       document.removeEventListener("keydown", onKey);
       if (lockScroll) document.body.style.overflow = prevOverflow;
+      // iOS doesn't focus a tapped button, so there may be nothing to go back to: the field still has to
+      // let go, or its keyboard bar stays over the page.
+      if (node?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, ref, lockScroll, initialFocus]);

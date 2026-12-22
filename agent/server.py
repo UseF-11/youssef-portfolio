@@ -41,6 +41,8 @@ class ChatRequest(BaseModel):
     context: Context | None = None
     # A random id the browser makes for one chat, so its saved messages can be read together.
     conversation: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{8,64}$")
+    # What the visitor chats from, e.g. "iPhone · Safari". Saved with the message.
+    device: str | None = Field(default=None, max_length=80)
 
 
 class Source(BaseModel):
@@ -82,6 +84,6 @@ def chat(body: ChatRequest, authorization: str | None = Header(default=None)) ->
     except ValueError as error:  # e.g. the last message isn't the visitor's
         raise HTTPException(status_code=400, detail=str(error)) from None
     # Before returning: Vercel may freeze the function as soon as the response is sent.
-    history.save(reply=result["reply"], conversation=body.conversation,
+    history.save(reply=result["reply"], conversation=body.conversation, device=body.device,
                  page=body.context.path if body.context else None, **details)
     return result

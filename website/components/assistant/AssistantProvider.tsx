@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AGENT_ENDPOINT, AGENT_LIMITS, AgentClientError, sendToAgent, type AgentClientErrorCode, type AgentMode, type AgentRequest, type AgentSource } from "@/lib/agent";
+import { deviceName } from "@/lib/device";
 import type { AvatarPose } from "@/lib/types/content";
 
 export interface ChatItem {
@@ -163,6 +164,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         messages: history.slice(-AGENT_LIMITS.maxMessages).map(({ role, content }) => ({ role, content })),
         context: { section: activeSection, path: window.location.pathname },
         conversation: conversationId(),
+        device: await deviceName(),
       };
       const started = performance.now();
       try {

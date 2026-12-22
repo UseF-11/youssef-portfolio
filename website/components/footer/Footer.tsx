@@ -9,7 +9,7 @@ export function Footer({ lang }: { lang: Lang }) {
   const t = ui.footer;
   const socials = profile.socials.filter((s) => s.href);
   return (
-    <footer className="relative border-t border-white/[0.07] bg-ink">
+    <footer className="on-dark relative border-t border-white/[0.07] bg-ink">
       <div className="shell grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr] md:py-20">
         <div>
           <Link href={localePath(lang, "/")} className="flex items-center gap-2.5 text-[15px] font-medium text-white/80">
@@ -20,7 +20,7 @@ export function Footer({ lang }: { lang: Lang }) {
         </div>
 
         <nav aria-label={t.label}>
-          <p className="kicker mb-4 !text-[11px]">{t.navigate}</p>
+          <p className="kicker mb-4 !text-[11px] light:!text-[14px]">{t.navigate}</p>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-[14px]">
             {navItems.map((n) => (
               <li key={n.id}>
@@ -33,7 +33,7 @@ export function Footer({ lang }: { lang: Lang }) {
         </nav>
 
         <div>
-          <p className="kicker mb-4 !text-[11px]">{t.connect}</p>
+          <p className="kicker mb-4 !text-[11px] light:!text-[14px]">{t.connect}</p>
           {socials.length ? (
             <ul className="flex gap-2">
               {socials.map((s) => (

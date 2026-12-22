@@ -222,6 +222,17 @@ expressions), set `AVATAR_ASSET` in `components/avatar/AvatarArt.tsx` to
 
 ---
 
+## Black and white
+
+The site opens in the look the visitor's device is set to (white when it has no dark setting).
+The sun/moon button in the top bar switches it, and the browser remembers that choice. Components are written for black: in white, `:root.light` in `app/globals.css`
+swaps the colour tokens, so `text-white` becomes near-black text. Use `on-dark` for something
+that must stay black in both, and `light:` for a one-off change. The white look has no cards:
+sections stand on a ground, `ember` (the hero disc's orange) or `stone` (grey), or on white, and
+`tags` turns a row of boxed tools into a plain list.
+
+---
+
 ## Connecting Mini Youssef's agent
 
 The agent is built in [`../agent`](../agent/README.md) (Python). The chat UI talks to
@@ -232,7 +243,7 @@ requests per minute per instance) and forwards it to the agent. The contract is 
 
 ```ts
 // POST ${AGENT_URL}/chat receives
-{ messages: { role: "user" | "assistant"; content: string }[]; context?: { section?: string; path?: string }; conversation?: string }
+{ messages: { role: "user" | "assistant"; content: string }[]; context?: { section?: string; path?: string }; conversation?: string; device?: string }
 // and answers
 { reply: string; sources?: { label: string; href: string }[]; suggestions?: string[] }
 // GET ${AGENT_URL}/health answers 200 when the agent is up
@@ -250,6 +261,7 @@ reached, the chat header says **Offline**, a note points visitors to the contact
 section, and sending a message shows an error with a **Try again** button.
 
 `conversation` is a random id for one chat, kept in `sessionStorage` until the visitor clears it.
+`device` is what they chat from, e.g. `iPhone · Safari` (`lib/device.ts`), saved with each message.
 The agent saves every exchange in Neon, and the chat panel says so (`chat.saved` in `content/ui.ts`).
 
 ---
@@ -296,6 +308,9 @@ site, back it with Vercel KV, Upstash or similar in `app/api/agent/route.ts`.
 - **Reduced motion:** with `prefers-reduced-motion`, scramble text, particles,
   portrait parallax, the visor's light sweep, hearts and avatar walking all switch off. Content
   appears immediately.
+- **Scrolling and pages:** anything with `data-reveal` (`<Reveal>`) fades in and rises once as it
+  enters the screen, in both looks. A new page does the same (`effects/PageEnter.tsx`).
+  All of it is off with reduced motion.
 - **Progressive:** all content is server-rendered and visible without JavaScript. If
   hydration stalls, a 3.5s safety net reveals everything.
 - **Off-screen work stops:** the particle canvas and decorative CSS animations pause

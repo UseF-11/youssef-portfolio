@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AvatarArt } from "@/components/avatar/AvatarArt";
+import { MixedText } from "@/components/ui/MixedText";
 import { Close, Eye, EyeOff, Refresh, Send, Sparkle, Trash } from "@/components/ui/Icons";
 import { useContent } from "@/components/layout/LangProvider";
 import { localePath, textDir } from "@/lib/i18n";
@@ -60,6 +61,14 @@ export function AssistantPanel() {
     };
   }, [panelOpen, isMobile]);
 
+  // iOS lets the page show in the strip between the chat and the keyboard, under its own bar.
+  // On phones the page is hidden while the chat covers it (globals.css), so that strip is plain.
+  useEffect(() => {
+    if (!panelOpen || !isMobile) return;
+    document.documentElement.classList.add("chat-open");
+    return () => document.documentElement.classList.remove("chat-open");
+  }, [panelOpen, isMobile]);
+
   // Keep the latest message in view.
   useEffect(() => {
     const el = logRef.current;
@@ -90,7 +99,7 @@ export function AssistantPanel() {
       {panelOpen && (
         <>
           <motion.div
-            className="fixed inset-0 z-50 bg-[#07090c] sm:bg-black/30 sm:backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 bg-sheet sm:bg-scrim/30 sm:backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -103,7 +112,7 @@ export function AssistantPanel() {
             aria-modal="true"
             aria-labelledby="assistant-title"
             tabIndex={-1}
-            className="fixed inset-0 z-50 flex flex-col overflow-hidden border-white/10 bg-[#07090c] outline-none! backdrop-blur-xl sm:inset-auto sm:bg-[#07090c]/95 sm:top-4 sm:right-4 sm:bottom-4 sm:w-[420px] sm:rounded-3xl sm:border"
+            className="fixed inset-0 z-50 flex flex-col overflow-hidden border-white/10 bg-sheet outline-none! backdrop-blur-xl sm:inset-auto sm:bg-sheet/95 sm:top-4 sm:right-4 sm:bottom-4 sm:w-[420px] sm:rounded-3xl sm:border"
             initial={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0, scale: 0.98 }}
             animate={reduce ? { opacity: 1 } : isMobile ? { y: 0 } : { x: 0, opacity: 1, scale: 1 }}
             exit={reduce ? { opacity: 0 } : isMobile ? { y: "100%" } : { x: 40, opacity: 0 }}
@@ -116,7 +125,7 @@ export function AssistantPanel() {
             >
               <div className={cn("relative shrink-0 overflow-hidden border border-cyan/25 bg-gradient-to-b from-cyan/10 to-transparent", keyboard ? "size-9 rounded-xl" : "size-12 rounded-2xl")}>
                 <AvatarArt pose={status === "loading" ? "talk" : "idle"} variant="head" className="size-full" />
-                <span aria-hidden className={cn("absolute end-1 bottom-1 size-2 rounded-full ring-2 ring-[#07090c]", mode === "offline" ? "bg-white/40" : "bg-emerald-400")} />
+                <span aria-hidden className={cn("absolute end-1 bottom-1 size-2 rounded-full ring-2 ring-sheet", mode === "offline" ? "bg-white/40" : "bg-emerald-400")} />
               </div>
               <div className="min-w-0 flex-1">
                 <h2 id="assistant-title" className="text-[15px] font-medium">
@@ -174,7 +183,7 @@ export function AssistantPanel() {
               )}
 
               {status === "error" && (
-                <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/[0.08] px-4 py-3 text-[13px] text-rose-100/90">
+                <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/[0.08] px-4 py-3 text-[13px] text-rose-100/90 light:text-rose-900">
                   <p>{t.errors[error ?? "upstream_error"]}</p>
                   <button
                     type="button"
@@ -198,7 +207,7 @@ export function AssistantPanel() {
                     onClick={() => send(q)}
                     className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12.5px] whitespace-nowrap text-white/75 transition hover:border-cyan/40 hover:bg-cyan/10 hover:text-white"
                   >
-                    {q}
+                    <MixedText text={q} />
                   </button>
                 ))}
               </div>
@@ -240,7 +249,7 @@ export function AssistantPanel() {
                 <>
                   <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10.5px] text-white/35">
                     <AvatarToggle />
-                    <span className={cn(nearLimit ? "text-amber-300/80" : "hidden sm:inline")}>
+                    <span className={cn(nearLimit ? "text-amber-300/80 light:text-amber-800" : "hidden sm:inline")}>
                       {nearLimit ? `${draft.length}/${AGENT_LIMITS.maxCharsPerMessage}` : t.enter}
                     </span>
                   </div>
@@ -288,12 +297,12 @@ function Message({
       <div
         dir={textDir(content)}
         className={cn(
-          "max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-line",
+          "max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]",
           mine ? "rounded-ee-md bg-white text-black" : "rounded-es-md bg-white/[0.06] text-white/90",
         )}
       >
         {!mine && <span className="sr-only">{profile.avatarName}: </span>}
-        {content}
+        <MixedText text={content} links={!mine} />
       </div>
       {sources && sources.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

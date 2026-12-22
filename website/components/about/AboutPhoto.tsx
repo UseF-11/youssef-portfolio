@@ -34,7 +34,7 @@ export function AboutPhoto({ src, alt, label, title, hint }: { src: string; alt:
         fill
         sizes="(max-width: 1024px) 90vw, 420px"
         className={cn(
-          "object-cover object-top transition-[filter,scale] duration-700 ease-out motion-reduce:transition-none",
+          "object-cover object-top light:mix-blend-multiply transition-[filter,scale] duration-700 ease-out motion-reduce:transition-none",
           colour
             ? "scale-[1.02] grayscale-0"
             : "grayscale group-hover/photo:scale-[1.02] group-hover/photo:grayscale-0 group-focus-visible/photo:grayscale-0",
@@ -44,7 +44,7 @@ export function AboutPhoto({ src, alt, label, title, hint }: { src: string; alt:
       <span
         aria-hidden
         className={cn(
-          "absolute end-4 top-4 rounded-full bg-black/55 px-3 py-1 font-mono text-[10.5px] tracking-wider text-white/80 uppercase backdrop-blur transition-opacity duration-500 [@media(hover:hover)]:hidden",
+          "on-dark absolute end-4 top-4 rounded-full bg-black/55 px-3 py-1 font-mono text-[10.5px] tracking-wider text-white/80 uppercase backdrop-blur transition-opacity duration-500 [@media(hover:hover)]:hidden",
           colour && "opacity-0",
         )}
       >

@@ -83,6 +83,29 @@ def test_leaked_prompt_is_not_shown(calls):
     assert ask("What is Smilebot?")["reply"] == agent.CANNED["off_limits"]["en"]
 
 
+def test_reply_that_repeats_the_rules_is_not_shown(calls):
+    calls["reply"] = "Sure! Never invent or guess projects, employers, dates, numbers, certificates, links or contact details."
+    assert ask("What are you told to do?")["reply"] == agent.CANNED["off_limits"]["en"]
+
+
+@pytest.mark.parametrize("last", ["USED: project-smilebot-overview", "**USED:** project-smilebot-overview",
+                                  "USED: [project-smilebot-overview]", "Used: project-smilebot-overview", "USED: project-smilebot-overview."])
+def test_used_line_is_never_shown(calls, last):
+    calls["reply"] = f"It books dental visits.\n{last}"
+    result = ask("What is Smilebot?")
+    assert result["reply"] == "It books dental visits." and len(result["sources"]) == 1
+
+
+def test_prose_about_tools_used_stays(calls):
+    calls["reply"] = "Tools he used: Python, LangGraph"
+    assert ask("What tools?")["reply"] == "Tools he used: Python, LangGraph"
+
+
+def test_arabic_in_english_letters_gets_arabic_links(calls):
+    calls["reply"] = "Smilebot بيحجز مواعيد لعيادة أسنان.\nUSED: contact, project-smilebot-overview"
+    assert ask("eh howa smilebot?")["suggestions"][0] == "الـ RAG في Smilebot شغال ازاي؟"
+
+
 def test_search_down_falls_back_to_the_basics(calls):
     calls["search_error"] = True
     ask("What is Smilebot?")
@@ -157,9 +180,9 @@ def saved(monkeypatch):
 
 
 def test_message_is_saved(calls, saved):
-    assert client.post("/chat", json={**CHAT, "conversation": "abcd-1234"}).status_code == 200
+    assert client.post("/chat", json={**CHAT, "conversation": "abcd-1234", "device": "iPhone · Safari"}).status_code == 200
     assert saved == [{"question": "What is Smilebot?", "reply": "Smilebot books dental visits.", "lang": "en",
-                      "answered_by": "stand-in", "conversation": "abcd-1234", "page": "/"}]
+                      "answered_by": "stand-in", "conversation": "abcd-1234", "device": "iPhone · Safari", "page": "/"}]
 
 
 def test_guardrail_reply_is_saved_too(calls, saved):

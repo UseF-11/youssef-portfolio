@@ -25,13 +25,14 @@ export function RevealObserver() {
     const reveal = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) {
+          // also what is already above the screen, after a reload or "back" lands mid-page
+          if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
             e.target.classList.add("is-in");
             reveal.unobserve(e.target);
           }
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.05, rootMargin: "0px 0px -6% 0px" },
     );
 
     const play = new IntersectionObserver((entries) => {

@@ -18,6 +18,7 @@ const en = {
   home: "home",
   /** The switch to the other language, written in that language. */
   otherLanguage: "العربية",
+  theme: { toLight: "Switch to the white look", toDark: "Switch to the black look" },
   ask: (name: string) => `Ask ${name}`,
   viewCV: "View CV",
   notAdded: "Not added yet",
@@ -196,6 +197,7 @@ const ar: UiText = {
   collapseMenu: "اقفل القائمة",
   home: "الرئيسية",
   otherLanguage: "English",
+  theme: { toLight: "خلّي الموقع أبيض", toDark: "خلّي الموقع أسود" },
   ask: (name) => `اسأل ${name}`,
   viewCV: "الـ CV",
   notAdded: "لسه متضافش",

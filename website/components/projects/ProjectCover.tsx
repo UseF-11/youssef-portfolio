@@ -49,8 +49,8 @@ export function ProjectCover({ project, alt, className, priority }: { project: P
   const gid = `g-${project.slug}`;
 
   return (
-    <div className={cn("relative overflow-hidden", className)} aria-hidden>
-      <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.04]">
+    <div className={cn("on-dark relative overflow-hidden", className)} aria-hidden>
+      <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.04] light:group-hover:scale-100">
         <defs>
           <radialGradient id={`${gid}-bg`} cx="0.3" cy="0.2" r="1">
             <stop offset="0" stopColor={`hsl(${hue} 70% 16%)`} />

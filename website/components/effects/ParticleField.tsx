@@ -83,6 +83,11 @@ export function ParticleField({ className }: { className?: string }) {
     };
 
     const step = () => {
+      // the white look hides the canvas: idle until the theme changes back
+      if (document.documentElement.classList.contains("light")) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
       for (const n of nodes) {
         const dx = mouse.x - n.x;
         const dy = mouse.y - n.y;
